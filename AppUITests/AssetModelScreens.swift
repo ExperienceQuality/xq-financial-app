@@ -68,7 +68,7 @@ struct AssetModelPortfolioScreen: ScreenObject {
     var emptyState: XCUIElement { element(AssetModelAccessibility.emptyState) }
     var summaryTotalVND: XCUIElement { element(AssetModelAccessibility.summaryTotalVND) }
     var summaryExchangeRate: XCUIElement {
-        revealSummary()
+        revealPortfolioSummary()
         return element(AssetModelAccessibility.summaryExchangeRate)
     }
     var editExchangeRateButton: XCUIElement {
@@ -119,12 +119,30 @@ struct AssetModelPortfolioScreen: ScreenObject {
         return AssetModelExchangeRateScreen(application: application)
     }
 
-    /// Scrolls toward the portfolio header until Edit Rate is hittable (max 8 swipeDown).
+    /// Scrolls toward the portfolio header until the summary exists or Edit Rate is hittable.
     @discardableResult
-    func revealSummary(timeout: TimeInterval = 8) -> Self {
-        for _ in 0..<8 where !editExchangeRateButton.isHittable {
+    func revealPortfolioSummary(timeout: TimeInterval = 8) -> Self {
+        let summary = element(AssetModelAccessibility.summaryExchangeRate)
+        for _ in 0..<8 where !summary.exists && !editExchangeRateButton.isHittable {
             application.swipeDown()
         }
+        for _ in 0..<8 where !summary.exists && !editExchangeRateButton.isHittable {
+            application.swipeUp()
+        }
+        if editExchangeRateButton.isHittable {
+            return self
+        }
+        XCTAssertTrue(
+            summary.waitForExistence(timeout: timeout),
+            "Expected exchange-rate summary after scrolling portfolio header"
+        )
+        return self
+    }
+
+    /// Scrolls toward the portfolio header until Edit Rate is hittable.
+    @discardableResult
+    func revealSummary(timeout: TimeInterval = 8) -> Self {
+        revealPortfolioSummary(timeout: timeout)
         let predicate = NSPredicate(format: "isHittable == true")
         let expectation = XCTNSPredicateExpectation(
             predicate: predicate,

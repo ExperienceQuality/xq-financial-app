@@ -17,7 +17,8 @@ final class SuperAppContractTests: XCTestCase {
             fitnessLoader: {
                 fitnessAttempts += 1
                 return .loaded(fitnessStore)
-            }
+            },
+            featureFlags: AppFeatureFlags(isFitnessEnabled: true)
         )
         let model = container.makeSuperAppModel()
 
@@ -43,7 +44,8 @@ final class SuperAppContractTests: XCTestCase {
             fitnessLoader: {
                 fitnessAttempts += 1
                 return .failed("Fitness unavailable")
-            }
+            },
+            featureFlags: AppFeatureFlags(isFitnessEnabled: true)
         )
         let model = container.makeSuperAppModel()
 
@@ -55,6 +57,27 @@ final class SuperAppContractTests: XCTestCase {
         XCTAssertEqual(financeAttempts, 1)
         XCTAssertEqual(fitnessAttempts, 2)
         assertLoaded(model.financeState, identicalTo: financeStore)
+    }
+
+    func testHiddenFitnessIsNotLoadedAtLaunch() {
+        var financeAttempts = 0
+        var fitnessAttempts = 0
+        let container = AppDependencyContainer(
+            financeLoader: {
+                financeAttempts += 1
+                return .failed("Finance unavailable")
+            },
+            fitnessLoader: {
+                fitnessAttempts += 1
+                return .failed("Fitness unavailable")
+            },
+            featureFlags: AppFeatureFlags(isFitnessEnabled: false)
+        )
+
+        _ = container.makeSuperAppModel()
+
+        XCTAssertEqual(financeAttempts, 1)
+        XCTAssertEqual(fitnessAttempts, 0)
     }
 
     func testSuperAppAccessibilityIdentifiersAreUniqueAndStable() {

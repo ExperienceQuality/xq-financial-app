@@ -7,13 +7,16 @@ import Foundation
 final class AppDependencyContainer {
     private let financeLoader: SuperAppModel.FinanceLoader
     private let fitnessLoader: SuperAppModel.FitnessLoader
+    let featureFlags: AppFeatureFlags
 
     init(
         financeLoader: @escaping SuperAppModel.FinanceLoader = { FinanceBootstrap.make() },
-        fitnessLoader: @escaping SuperAppModel.FitnessLoader = { FitnessBootstrap.make() }
+        fitnessLoader: @escaping SuperAppModel.FitnessLoader = { FitnessBootstrap.make() },
+        featureFlags: AppFeatureFlags = AppFeatureFlags.make(arguments: CommandLine.arguments)
     ) {
         self.financeLoader = financeLoader
         self.fitnessLoader = fitnessLoader
+        self.featureFlags = featureFlags
     }
 
     func makeFinanceState() -> FeatureBootstrapState<FinanceStore> {
@@ -28,6 +31,7 @@ final class AppDependencyContainer {
         SuperAppModel(
             financeLoader: financeLoader,
             fitnessLoader: fitnessLoader,
+            loadsFitness: featureFlags.isFitnessEnabled,
             loadImmediately: loadImmediately
         )
     }
@@ -48,7 +52,8 @@ final class AppDependencyContainer {
         AppCoordinator(
             model: model ?? makeSuperAppModel(),
             financeCoordinator: financeCoordinator ?? makeFinanceTabCoordinator(),
-            fitnessCoordinator: fitnessCoordinator ?? makeFitnessTabCoordinator()
+            fitnessCoordinator: fitnessCoordinator ?? makeFitnessTabCoordinator(),
+            featureFlags: featureFlags
         )
     }
 }

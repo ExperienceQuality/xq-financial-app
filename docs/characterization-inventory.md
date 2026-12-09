@@ -10,15 +10,18 @@ optional smoke).
 
 **D8 hooks:** `--xq-finance-bootstrap-fail`, `--xq-fitness-bootstrap-fail`,
 `--xq-fitness-import-fixture` (+ path), only with `--xq-ui-testing`. No
-production launch sets these.
+production launch sets these. **`--xq-fitness-tab-enabled`** (only with
+`--xq-ui-testing`) forces the Fitness tab visible for UI tests; the default
+shipped shell hides it.
 
 ## Flow inventory
 
 | Flow | Covering test | Notes |
 | --- | --- | --- |
-| Default Finance tab + stable tab IDs | `SuperAppShellTests.testFinanceIsDefaultAndBothFeatureTabsHaveStableIdentifiers` | |
-| Tab switch retains finance asset + fitness routine **data** | `SuperAppShellTests.testFeatureSwitchingRetainsFinanceAssetAndFitnessRoutineState` | Data only |
-| Nav stack retained across tabs (CHAR-10) | `CharacterizationUITests.testFitnessPushedScreenSurvivesFinanceTabRoundTrip` | P0 |
+| Default Finance tab + stable tab IDs | `SuperAppShellTests.testFinanceIsDefaultAndBothFeatureTabsHaveStableIdentifiers` | **flag-on** (`fitnessEnabledDescriptor`) |
+| Tab switch retains finance asset + fitness routine **data** | `SuperAppShellTests.testFeatureSwitchingRetainsFinanceAssetAndFitnessRoutineState` | Data only; **flag-on** |
+| Finance-only shell (hidden Fitness) | `FinanceOnlyShellTests` (2 tests) | **hidden-default** |
+| Nav stack retained across tabs (CHAR-10) | `CharacterizationUITests.testFitnessPushedScreenSurvivesFinanceTabRoundTrip` | P0; **flag-on** relaunch |
 | Finance empty + add asset | `AssetModelE2ETests.testEmptyPortfolioShowsVNDHeaderAndAddAssetAction` | |
 | Create USD/VND assets | `AssetModelE2ETests.testCreateUSDAndVNDAssetsStartsAtZeroAndCardsUseNativeCurrency` | |
 | Price edit | `AssetModelE2ETests.testPriceEditUpdatesNativeCardAndPortfolioSummary` | |
@@ -27,14 +30,14 @@ production launch sets these.
 | Overdraft rejected | `AssetModelE2ETests.testSubtractingMoreThanAvailableIsRejectedWithoutMutation` | |
 | Delete cancel / confirm | `AssetModelE2ETests.testDeleteCancelPreservesAssetAndConfirmRemovesOnlySelectedAsset`, `AssetDeletionTests` | No new CHAR |
 | Expand/collapse card | `AssetModelE2ETests.testTappingExpandedAssetCardCollapsesActionsAndDetails` | |
-| Live asset validation / cancel (CHAR-07) | `CharacterizationUITests.testBlankAssetFieldsAndInvalidEditorsDoNotMutate` | P1 |
-| Fractional display / comma (CHAR-05 UI) | `CharacterizationUITests.testFractionalUSDDisplayAndCommaDecimalPrice` | P0 display |
-| Finance/Fitness bootstrap failure + Retry (CHAR-03) | `CharacterizationUITests.testFinanceBootstrapFailureShowsRetryWhileFitnessLoads` (+ fitness twin) | D8 |
-| Fitness import success / malformed (CHAR-02) | `CharacterizationUITests.testFitnessImportFixtureCreatesRoutineAndMalformedShowsError` | D8 |
+| Live asset validation / cancel (CHAR-07) | `CharacterizationUITests.testBlankAssetFieldsAndInvalidEditorsDoNotMutate` | P1; **hidden-default** |
+| Fractional display / comma (CHAR-05 UI) | `CharacterizationUITests.testFractionalUSDDisplayAndCommaDecimalPrice` | P0 display; **hidden-default** |
+| Finance/Fitness bootstrap failure + Retry (CHAR-03) | `CharacterizationUITests.testFinanceBootstrapFailureShowsRetryWhileFitnessLoads` (+ fitness twin) | D8; **flag-on** |
+| Fitness import success / malformed (CHAR-02) | `CharacterizationUITests.testFitnessImportFixtureCreatesRoutineAndMalformedShowsError` | D8; **flag-on** |
 | Routine create + relaunch | `RoutineLifecycleTests.testRoutineCreationNavigationAndRelaunchPersistence` | |
 | Sessions add/rename/delete + relaunch | `RoutineLifecycleTests.testTrainingSessionsCanBeAddedRenamedDeletedAndPersisted` | |
-| Exercise relaunch (CHAR-04) | `CharacterizationUITests.testExerciseSurvivesRelaunchAndResetClearsIt` | P1 |
-| Snapshot Progress push + Latest Comparison (CHAR-09) | `CharacterizationUITests.testSnapshotProgressIsPushAndLatestComparisonDoesNotAddSnapshot` | P0 |
+| Exercise relaunch (CHAR-04) | `CharacterizationUITests.testExerciseSurvivesRelaunchAndResetClearsIt` | P1; **flag-on** |
+| Snapshot Progress push + Latest Comparison (CHAR-09) | `CharacterizationUITests.testSnapshotProgressIsPushAndLatestComparisonDoesNotAddSnapshot` | P0; **flag-on** |
 | Multi-snapshot progress labels | `SevenDaySnapshotTests.testSessionExerciseDrillDownAndThreeSnapshotComparisonPersists` | |
 | Routine / exercise editor validation | `RoutineEditorValidationTests`, `ExerciseEditorValidationTests` | |
 | Financial accuracy unit (CHAR-05) | `FinanceStoreTests.testCharacterizationFinancialAccuracyBoundaries` (+ existing store tests) | |

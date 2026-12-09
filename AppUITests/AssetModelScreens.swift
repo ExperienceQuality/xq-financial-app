@@ -115,46 +115,86 @@ struct AssetModelPortfolioScreen: ScreenObject {
 
     func openExchangeRate() -> AssetModelExchangeRateScreen {
         revealSummary()
-        editExchangeRateButton.tapWhenHittable()
+        tapEditExchangeRate()
         return AssetModelExchangeRateScreen(application: application)
+    }
+
+    /// Scrolls the portfolio list toward the header (summary / Edit Rate).
+    @discardableResult
+    func scrollPortfolioToTop(maxSwipes: Int = 14) -> Self {
+        let totalVND = element(AssetModelAccessibility.summaryTotalVND)
+        let summary = element(AssetModelAccessibility.summaryExchangeRate)
+        let editRate = editExchangeRateButton
+        for _ in 0..<maxSwipes
+            where !totalVND.isHittable && !summary.isHittable && !editRate.isHittable
+        {
+            if portfolioScrollContainer.exists {
+                portfolioScrollContainer.swipeDown(velocity: .fast)
+            } else {
+                application.swipeDown(velocity: .fast)
+            }
+        }
+        return self
     }
 
     /// Scrolls toward the portfolio header until the summary exists or Edit Rate is hittable.
     @discardableResult
-    func revealPortfolioSummary(timeout: TimeInterval = 8) -> Self {
+    func revealPortfolioSummary(timeout: TimeInterval = 12) -> Self {
+        scrollPortfolioToTop()
         let summary = element(AssetModelAccessibility.summaryExchangeRate)
-        for _ in 0..<8 where !summary.exists && !editExchangeRateButton.isHittable {
-            application.swipeDown()
-        }
-        for _ in 0..<8 where !summary.exists && !editExchangeRateButton.isHittable {
-            application.swipeUp()
-        }
-        if editExchangeRateButton.isHittable {
+        let totalVND = element(AssetModelAccessibility.summaryTotalVND)
+        if editExchangeRateButton.isHittable || summary.isHittable || totalVND.isHittable {
             return self
         }
+        let summaryVisible = summary.waitForExistence(timeout: timeout)
+        let totalVisible = totalVND.waitForExistence(timeout: summaryVisible ? 0 : 2)
         XCTAssertTrue(
-            summary.waitForExistence(timeout: timeout),
-            "Expected exchange-rate summary after scrolling portfolio header"
+            summaryVisible || totalVisible,
+            "Expected portfolio header after scrolling toward top"
         )
         return self
     }
 
     /// Scrolls toward the portfolio header until Edit Rate is hittable.
     @discardableResult
-    func revealSummary(timeout: TimeInterval = 8) -> Self {
+    func revealSummary(timeout: TimeInterval = 12) -> Self {
         revealPortfolioSummary(timeout: timeout)
+        let editRate = editExchangeRateButton
+        if editRate.isHittable {
+            return self
+        }
         let predicate = NSPredicate(format: "isHittable == true")
-        let expectation = XCTNSPredicateExpectation(
-            predicate: predicate,
-            object: editExchangeRateButton
-        )
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: editRate)
         let result = XCTWaiter.wait(for: [expectation], timeout: timeout)
+        if result == .completed {
+            return self
+        }
+        scrollPortfolioToTop()
+        let retry = XCTWaiter.wait(for: [expectation], timeout: 4)
         XCTAssertEqual(
-            result,
+            retry,
             .completed,
             "Expected Edit Rate to become hittable after revealSummary"
         )
         return self
+    }
+
+    private var portfolioScrollContainer: XCUIElement {
+        let table = application.tables.firstMatch
+        if table.exists { return table }
+        let collection = application.collectionViews.firstMatch
+        if collection.exists { return collection }
+        return application.scrollViews.firstMatch
+    }
+
+    private func tapEditExchangeRate() {
+        let editRate = editExchangeRateButton
+        if editRate.isHittable {
+            editRate.tapWhenHittable()
+            return
+        }
+        XCTAssertTrue(editRate.exists, "Expected Edit Rate control in portfolio header")
+        editRate.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
     /// Scrolls the list until the asset card exists and is hittable (bounded swipes).

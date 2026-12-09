@@ -6,15 +6,24 @@ import XCTest
 @MainActor
 final class FitnessHiddenLoadIntegrationTests: XCTestCase {
     func testHiddenDefaultDoesNotInvokeFitnessLoaderOrMutateStoreOnDisk() throws {
-        try assertLoaderAndStoreBehavior(isFitnessEnabled: false, expectedLoaderCalls: 0)
+        try assertLoaderAndStoreBehavior(
+            isFitnessEnabled: false,
+            modelBuildCount: 2,
+            expectedLoaderCalls: 0
+        )
     }
 
     func testEnabledFlagsLoadFitnessWithoutMutatingSeededFiles() throws {
-        try assertLoaderAndStoreBehavior(isFitnessEnabled: true, expectedLoaderCalls: 1)
+        try assertLoaderAndStoreBehavior(
+            isFitnessEnabled: true,
+            modelBuildCount: 1,
+            expectedLoaderCalls: 1
+        )
     }
 
     private func assertLoaderAndStoreBehavior(
         isFitnessEnabled: Bool,
+        modelBuildCount: Int,
         expectedLoaderCalls: Int
     ) throws {
         let directory = FileManager.default.temporaryDirectory
@@ -53,8 +62,9 @@ final class FitnessHiddenLoadIntegrationTests: XCTestCase {
             featureFlags: AppFeatureFlags(isFitnessEnabled: isFitnessEnabled)
         )
 
-        _ = container.makeSuperAppModel()
-        _ = container.makeSuperAppModel()
+        for _ in 0..<modelBuildCount {
+            _ = container.makeSuperAppModel()
+        }
 
         XCTAssertEqual(fitnessLoaderCalls, expectedLoaderCalls)
 

@@ -67,7 +67,10 @@ struct AssetModelPortfolioScreen: ScreenObject {
 
     var emptyState: XCUIElement { element(AssetModelAccessibility.emptyState) }
     var summaryTotalVND: XCUIElement { element(AssetModelAccessibility.summaryTotalVND) }
-    var summaryExchangeRate: XCUIElement { element(AssetModelAccessibility.summaryExchangeRate) }
+    var summaryExchangeRate: XCUIElement {
+        revealSummary()
+        return element(AssetModelAccessibility.summaryExchangeRate)
+    }
     var editExchangeRateButton: XCUIElement {
         application.buttons[AssetModelAccessibility.editExchangeRate].firstMatch
     }

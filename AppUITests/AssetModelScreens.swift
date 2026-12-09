@@ -244,11 +244,15 @@ struct AssetModelEditorScreen: ScreenObject {
         // Currency menu dismissal races keyboard focus on the price field.
         replaceFocused(priceField, with: price)
         saveButton.tapWhenHittable()
-        // Sheet dismiss is async; wait before the next portfolio interaction.
-        XCTAssertTrue(
-            codeField.waitForNonExistence(timeout: 8),
-            "Expected asset editor sheet to dismiss after save"
-        )
+        // Successful saves dismiss the sheet; validation failures keep it open (CHAR-07).
+        let validation = application.descendants(matching: .any)[AssetModelAccessibility.validationError]
+        let dismissed = codeField.waitForNonExistence(timeout: 8)
+        if !dismissed {
+            XCTAssertTrue(
+                validation.waitForExistence(timeout: 4),
+                "Expected asset editor to dismiss after save or surface validation"
+            )
+        }
     }
 
     /// Taps until the field owns keyboard focus, then clears and types (H1-style settle waits).

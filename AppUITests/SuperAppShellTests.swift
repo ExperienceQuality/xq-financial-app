@@ -4,7 +4,7 @@ import XQXCUITestSupport
 @MainActor
 final class SuperAppShellTests: FinanceUITestCase {
     override class var applicationDescriptor: ApplicationDescriptor {
-        SuperAppTestApplication.descriptor
+        SuperAppTestApplication.fitnessEnabledDescriptor
     }
 
     private var financeTab: XCUIElement {

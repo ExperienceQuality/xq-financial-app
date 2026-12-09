@@ -44,18 +44,23 @@ final class SuperAppModel {
 
     private let financeLoader: FinanceLoader
     private let fitnessLoader: FitnessLoader
+    private let loadsFitness: Bool
 
     init(
         financeLoader: @escaping FinanceLoader = { FinanceBootstrap.make() },
         fitnessLoader: @escaping FitnessLoader = { FitnessBootstrap.make() },
+        loadsFitness: Bool = true,
         loadImmediately: Bool = true
     ) {
         self.financeLoader = financeLoader
         self.fitnessLoader = fitnessLoader
+        self.loadsFitness = loadsFitness
 
         if loadImmediately {
             retryFinance()
-            retryFitness()
+            if loadsFitness {
+                retryFitness()
+            }
         }
     }
 
@@ -86,16 +91,18 @@ struct SuperAppRootView: View {
             }
             .tag(SuperAppTab.finance)
 
-            FitnessFeatureView(
-                state: appCoordinator.model.fitnessState,
-                retry: appCoordinator.model.retryFitness,
-                coordinator: appCoordinator.fitnessCoordinator
-            )
-            .tabItem {
-                Label("Fitness", systemImage: "figure.strengthtraining.traditional")
-                    .accessibilityIdentifier(SuperAppAccessibility.fitnessTab)
+            if appCoordinator.isFitnessTabVisible {
+                FitnessFeatureView(
+                    state: appCoordinator.model.fitnessState,
+                    retry: appCoordinator.model.retryFitness,
+                    coordinator: appCoordinator.fitnessCoordinator
+                )
+                .tabItem {
+                    Label("Fitness", systemImage: "figure.strengthtraining.traditional")
+                        .accessibilityIdentifier(SuperAppAccessibility.fitnessTab)
+                }
+                .tag(SuperAppTab.fitness)
             }
-            .tag(SuperAppTab.fitness)
         }
         .tint(XQPalette.ink)
         .background(TabBarAccessibilityBridge())
@@ -128,12 +135,14 @@ private final class TabBarAccessibilityView: UIView {
     func applyIdentifiers() {
         guard let tabBar = window?.firstDescendant(of: UITabBar.self),
               let items = tabBar.items,
-              items.count >= 2 else {
+              !items.isEmpty else {
             return
         }
 
         items[0].accessibilityIdentifier = SuperAppAccessibility.financeTab
-        items[1].accessibilityIdentifier = SuperAppAccessibility.fitnessTab
+        if items.count > 1 {
+            items[1].accessibilityIdentifier = SuperAppAccessibility.fitnessTab
+        }
 
         // SwiftUI's `.accessibilityIdentifier` on a `.tabItem` is applied to
         // the tab item model, but UIKit exposes the actual tappable tab as a

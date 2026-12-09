@@ -18,25 +18,29 @@ final class CharacterizationUITests: FinanceUITestCase {
     override func verifyInitialState(in app: XCUIApplication) {
         AssetModelPortfolioScreen(application: app).emptyState.requireExistence()
         financeTab.requireExistence()
-        fitnessTab.requireExistence()
     }
 
     @discardableResult
     override func relaunchPreservingTestData() -> XCUIApplication {
-        relaunchApplication(SuperAppTestApplication.descriptor, reset: false)
+        relaunchApplication(SuperAppTestApplication.fitnessEnabledDescriptor, reset: false)
     }
 
     @discardableResult
     override func resetToCleanState() -> XCUIApplication {
-        let app = relaunchApplication(SuperAppTestApplication.descriptor, reset: true)
+        let app = relaunchApplication(SuperAppTestApplication.fitnessEnabledDescriptor, reset: true)
         AssetModelPortfolioScreen(application: app).emptyState.requireExistence()
         return app
+    }
+
+    @discardableResult
+    private func relaunchWithFitnessTabEnabled(reset: Bool) -> XCUIApplication {
+        relaunchApplication(SuperAppTestApplication.fitnessEnabledDescriptor, reset: reset)
     }
 
     // MARK: - CHAR-03
 
     func testFinanceBootstrapFailureShowsRetryWhileFitnessLoads() {
-        relaunchWithExtraArguments(["--xq-finance-bootstrap-fail"], reset: true)
+        relaunchWithExtraArguments(["--xq-finance-bootstrap-fail"], reset: true, fitnessTabEnabled: true)
 
         let financeFailure = financeApp.descendants(matching: .any)["super-app.finance.failure"]
         let financeRetry = financeApp.descendants(matching: .any)["super-app.finance.retry"]
@@ -53,7 +57,7 @@ final class CharacterizationUITests: FinanceUITestCase {
     }
 
     func testFitnessBootstrapFailureShowsRetryWhileFinanceLoads() {
-        relaunchWithExtraArguments(["--xq-fitness-bootstrap-fail"], reset: true)
+        relaunchWithExtraArguments(["--xq-fitness-bootstrap-fail"], reset: true, fitnessTabEnabled: true)
 
         AssetModelPortfolioScreen(application: financeApp).emptyState.requireExistence()
 
@@ -84,7 +88,8 @@ final class CharacterizationUITests: FinanceUITestCase {
         )
         relaunchWithExtraArguments(
             ["--xq-fitness-import-fixture", goodURL.path],
-            reset: true
+            reset: true,
+            fitnessTabEnabled: true
         )
 
         fitnessTab.tapWhenHittable()
@@ -98,7 +103,8 @@ final class CharacterizationUITests: FinanceUITestCase {
         let badURL = try writeTemporaryFixture(named: "bad-import.json", contents: "not-json")
         relaunchWithExtraArguments(
             ["--xq-fitness-import-fixture", badURL.path],
-            reset: false
+            reset: false,
+            fitnessTabEnabled: true
         )
         fitnessTab.tapWhenHittable()
         RoutineListScreen(application: financeApp)
@@ -112,6 +118,7 @@ final class CharacterizationUITests: FinanceUITestCase {
     // MARK: - CHAR-10
 
     func testFitnessPushedScreenSurvivesFinanceTabRoundTrip() {
+        relaunchWithFitnessTabEnabled(reset: true)
         fitnessTab.tapWhenHittable()
         let routines = RoutineListScreen(application: financeApp)
         routines.openCreateRoutine().save(name: "Stack Keep")
@@ -130,6 +137,7 @@ final class CharacterizationUITests: FinanceUITestCase {
     // MARK: - CHAR-09
 
     func testSnapshotProgressIsPushAndLatestComparisonDoesNotAddSnapshot() {
+        relaunchWithFitnessTabEnabled(reset: true)
         fitnessTab.tapWhenHittable()
         let routines = RoutineListScreen(application: financeApp)
         routines.openCreateRoutine().save(name: "Snapshot Push")
@@ -161,6 +169,7 @@ final class CharacterizationUITests: FinanceUITestCase {
     // MARK: - CHAR-04
 
     func testExerciseSurvivesRelaunchAndResetClearsIt() {
+        relaunchWithFitnessTabEnabled(reset: true)
         fitnessTab.tapWhenHittable()
         var routines = RoutineListScreen(application: financeApp)
         routines.openCreateRoutine().save(name: "Relaunch Lift")
@@ -252,12 +261,18 @@ final class CharacterizationUITests: FinanceUITestCase {
 
     // MARK: - Helpers
 
-    private func relaunchWithExtraArguments(_ extra: [String], reset: Bool) {
+    private func relaunchWithExtraArguments(
+        _ extra: [String],
+        reset: Bool,
+        fitnessTabEnabled: Bool = false
+    ) {
+        let descriptor = fitnessTabEnabled
+            ? SuperAppTestApplication.fitnessEnabledDescriptor
+            : SuperAppTestApplication.descriptor
         let app = financeApp
         app.terminate()
-        app.launchArguments = SuperAppTestApplication.descriptor.launchConfiguration
-            .arguments(reset: reset) + extra
-        app.launchEnvironment = SuperAppTestApplication.descriptor.launchConfiguration.environment
+        app.launchArguments = descriptor.launchConfiguration.arguments(reset: reset) + extra
+        app.launchEnvironment = descriptor.launchConfiguration.environment
         app.launch()
     }
 

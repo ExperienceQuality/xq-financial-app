@@ -54,13 +54,39 @@ final class AppCoordinatorTests: XCTestCase {
                 loadImmediately: false
             ),
             financeCoordinator: finance,
-            fitnessCoordinator: fitness
+            fitnessCoordinator: fitness,
+            featureFlags: AppFeatureFlags(isFitnessEnabled: true)
         )
 
         coordinator.handle(.fitness(.routine(routineID)))
 
         XCTAssertEqual(coordinator.selectedTab, .fitness)
         XCTAssertEqual(fitness.path, [.routine(routineID)])
+        XCTAssertEqual(finance.path, [.portfolio])
+    }
+
+    func testHandleFitnessWhileHiddenRedirectsToFinanceAndLeavesFitnessPathUntouched() {
+        let finance = FinanceTabCoordinator()
+        let fitness = FitnessTabCoordinator()
+        finance.path = [.portfolio]
+        let routineID = UUID()
+
+        let coordinator = AppCoordinator(
+            model: SuperAppModel(
+                financeLoader: { .failed("unused") },
+                fitnessLoader: { .failed("unused") },
+                loadImmediately: false
+            ),
+            financeCoordinator: finance,
+            fitnessCoordinator: fitness,
+            featureFlags: AppFeatureFlags(isFitnessEnabled: false)
+        )
+        coordinator.selectedTab = .fitness
+
+        coordinator.handle(.fitness(.routine(routineID)))
+
+        XCTAssertEqual(coordinator.selectedTab, .finance)
+        XCTAssertTrue(fitness.path.isEmpty)
         XCTAssertEqual(finance.path, [.portfolio])
     }
 

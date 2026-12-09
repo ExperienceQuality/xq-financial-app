@@ -1,11 +1,13 @@
 import XCTest
 import XQXCUITestSupport
 
+private let fitnessTabEnabledLaunchArgument = "--xq-fitness-tab-enabled"
+
 enum FitnessTestApplication {
     static let descriptor = ApplicationDescriptor(
         bundleIdentifier: "com.xq.finance.ios-xq-finance-app",
         launchConfiguration: LaunchConfiguration(
-            arguments: ["--xq-ui-testing"],
+            arguments: ["--xq-ui-testing", fitnessTabEnabledLaunchArgument],
             resetArguments: ["--xq-fitness-ui-testing-reset"]
         )
     )
@@ -16,6 +18,17 @@ enum SuperAppTestApplication {
         bundleIdentifier: "com.xq.finance.ios-xq-finance-app",
         launchConfiguration: LaunchConfiguration(
             arguments: ["--xq-ui-testing"],
+            resetArguments: [
+                "--xq-ui-testing-reset",
+                "--xq-fitness-ui-testing-reset"
+            ]
+        )
+    )
+
+    static let fitnessEnabledDescriptor = ApplicationDescriptor(
+        bundleIdentifier: "com.xq.finance.ios-xq-finance-app",
+        launchConfiguration: LaunchConfiguration(
+            arguments: ["--xq-ui-testing", fitnessTabEnabledLaunchArgument],
             resetArguments: [
                 "--xq-ui-testing-reset",
                 "--xq-fitness-ui-testing-reset"

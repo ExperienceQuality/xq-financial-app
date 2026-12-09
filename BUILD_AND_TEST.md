@@ -59,6 +59,8 @@ Optional: `IOS_SIMULATOR_NAME='iPhone 16 Pro'` and `IOS_SIMULATOR_OS='18.5'`.
 
 The suite uses `--xq-ui-testing` and `--xq-ui-testing-reset`. Its Application Support directory and Keychain service are distinct from normal app storage; reset removes only that UI-test namespace. XCResults land under `build/ui-test-results/`.
 
+By default the shipped shell hides the Fitness tab. To exercise Fitness UI flows in this target, add `--xq-fitness-tab-enabled` together with `--xq-ui-testing` (see `SuperAppTestApplication.fitnessEnabledDescriptor` and `FitnessTestApplication.descriptor`).
+
 ## Physical device
 
 ```bash

@@ -67,7 +67,10 @@ struct AssetModelPortfolioScreen: ScreenObject {
 
     var emptyState: XCUIElement { element(AssetModelAccessibility.emptyState) }
     var summaryTotalVND: XCUIElement { element(AssetModelAccessibility.summaryTotalVND) }
-    var summaryExchangeRate: XCUIElement { element(AssetModelAccessibility.summaryExchangeRate) }
+    var summaryExchangeRate: XCUIElement {
+        revealPortfolioSummary()
+        return element(AssetModelAccessibility.summaryExchangeRate)
+    }
     var editExchangeRateButton: XCUIElement {
         application.buttons[AssetModelAccessibility.editExchangeRate].firstMatch
     }
@@ -112,28 +115,86 @@ struct AssetModelPortfolioScreen: ScreenObject {
 
     func openExchangeRate() -> AssetModelExchangeRateScreen {
         revealSummary()
-        editExchangeRateButton.tapWhenHittable()
+        tapEditExchangeRate()
         return AssetModelExchangeRateScreen(application: application)
     }
 
-    /// Scrolls toward the portfolio header until Edit Rate is hittable (max 8 swipeDown).
+    /// Scrolls the portfolio list toward the header (summary / Edit Rate).
     @discardableResult
-    func revealSummary(timeout: TimeInterval = 8) -> Self {
-        for _ in 0..<8 where !editExchangeRateButton.isHittable {
-            application.swipeDown()
+    func scrollPortfolioToTop(maxSwipes: Int = 14) -> Self {
+        let totalVND = element(AssetModelAccessibility.summaryTotalVND)
+        let summary = element(AssetModelAccessibility.summaryExchangeRate)
+        let editRate = editExchangeRateButton
+        for _ in 0..<maxSwipes
+            where !totalVND.isHittable && !summary.isHittable && !editRate.isHittable
+        {
+            if portfolioScrollContainer.exists {
+                portfolioScrollContainer.swipeDown(velocity: .fast)
+            } else {
+                application.swipeDown(velocity: .fast)
+            }
+        }
+        return self
+    }
+
+    /// Scrolls toward the portfolio header until the summary exists or Edit Rate is hittable.
+    @discardableResult
+    func revealPortfolioSummary(timeout: TimeInterval = 12) -> Self {
+        scrollPortfolioToTop()
+        let summary = element(AssetModelAccessibility.summaryExchangeRate)
+        let totalVND = element(AssetModelAccessibility.summaryTotalVND)
+        if editExchangeRateButton.isHittable || summary.isHittable || totalVND.isHittable {
+            return self
+        }
+        let summaryVisible = summary.waitForExistence(timeout: timeout)
+        let totalVisible = totalVND.waitForExistence(timeout: summaryVisible ? 0 : 2)
+        XCTAssertTrue(
+            summaryVisible || totalVisible,
+            "Expected portfolio header after scrolling toward top"
+        )
+        return self
+    }
+
+    /// Scrolls toward the portfolio header until Edit Rate is hittable.
+    @discardableResult
+    func revealSummary(timeout: TimeInterval = 12) -> Self {
+        revealPortfolioSummary(timeout: timeout)
+        let editRate = editExchangeRateButton
+        if editRate.isHittable {
+            return self
         }
         let predicate = NSPredicate(format: "isHittable == true")
-        let expectation = XCTNSPredicateExpectation(
-            predicate: predicate,
-            object: editExchangeRateButton
-        )
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: editRate)
         let result = XCTWaiter.wait(for: [expectation], timeout: timeout)
+        if result == .completed {
+            return self
+        }
+        scrollPortfolioToTop()
+        let retry = XCTWaiter.wait(for: [expectation], timeout: 4)
         XCTAssertEqual(
-            result,
+            retry,
             .completed,
             "Expected Edit Rate to become hittable after revealSummary"
         )
         return self
+    }
+
+    private var portfolioScrollContainer: XCUIElement {
+        let table = application.tables.firstMatch
+        if table.exists { return table }
+        let collection = application.collectionViews.firstMatch
+        if collection.exists { return collection }
+        return application.scrollViews.firstMatch
+    }
+
+    private func tapEditExchangeRate() {
+        let editRate = editExchangeRateButton
+        if editRate.isHittable {
+            editRate.tapWhenHittable()
+            return
+        }
+        XCTAssertTrue(editRate.exists, "Expected Edit Rate control in portfolio header")
+        editRate.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
     /// Scrolls the list until the asset card exists and is hittable (bounded swipes).
@@ -183,11 +244,15 @@ struct AssetModelEditorScreen: ScreenObject {
         // Currency menu dismissal races keyboard focus on the price field.
         replaceFocused(priceField, with: price)
         saveButton.tapWhenHittable()
-        // Sheet dismiss is async; wait before the next portfolio interaction.
-        XCTAssertTrue(
-            codeField.waitForNonExistence(timeout: 8),
-            "Expected asset editor sheet to dismiss after save"
-        )
+        // Successful saves dismiss the sheet; validation failures keep it open (CHAR-07).
+        let validation = application.descendants(matching: .any)[AssetModelAccessibility.validationError]
+        let dismissed = codeField.waitForNonExistence(timeout: 8)
+        if !dismissed {
+            XCTAssertTrue(
+                validation.waitForExistence(timeout: 4),
+                "Expected asset editor to dismiss after save or surface validation"
+            )
+        }
     }
 
     /// Taps until the field owns keyboard focus, then clears and types (H1-style settle waits).

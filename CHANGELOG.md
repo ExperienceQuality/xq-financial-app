@@ -2,5 +2,6 @@
 
 ## Unreleased
 
+- Hide the Fitness tab in the default app shell while keeping Fitness code and on-disk data intact; UI tests can force the tab on with `--xq-fitness-tab-enabled` (with `--xq-ui-testing`).
 - Added editable buy-lot units while preserving each lot's date and unit price.
 - Fixed buy-lot transaction rows and headers to keep their controls inside the asset-card viewport on narrow iPhone layouts.

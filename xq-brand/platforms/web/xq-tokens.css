@@ -1,0 +1,55 @@
+/* Experience Quality (XQ) brand tokens v1.0.0. Generated from tokens/tokens.json. */
+:root {
+  --xq-indigo: #2B2D8C;
+  --xq-indigo-deep: #1A1B5E;
+  --xq-teal: #0E8C7E;
+  --xq-teal-bright: #3FD1BE;
+  --xq-amber: #F2A33A;
+  --xq-ink: #1A1B2E;
+  --xq-red: #E5484D;
+  --xq-violet: #7C5CFF;
+  --xq-white: #FFFFFF;
+  --xq-canvas: #F6F6FA;
+  --xq-line: #E3E4EE;
+  --xq-mist: #B8BAD6;
+  --xq-slate: #4A4C6A;
+
+  --xq-background: var(--xq-canvas);
+  --xq-surface: var(--xq-white);
+  --xq-text-primary: var(--xq-ink);
+  --xq-text-secondary: var(--xq-slate);
+  --xq-divider: var(--xq-line);
+  --xq-accent: var(--xq-indigo);
+  --xq-accent-pressed: var(--xq-indigo-deep);
+  --xq-on-accent: var(--xq-white);
+  --xq-positive: #0B7368;
+  --xq-negative: #C62E33;
+  --xq-highlight: var(--xq-amber);
+  --xq-chart-1: var(--xq-indigo);
+  --xq-chart-2: var(--xq-teal);
+  --xq-chart-3: var(--xq-amber);
+  --xq-chart-4: var(--xq-violet);
+
+  --xq-font-display: "Space Grotesk", system-ui, sans-serif;
+  --xq-font-text: "Inter", system-ui, sans-serif;
+  --xq-radius-sm: 12px;
+  --xq-radius-md: 14px;
+  --xq-radius-lg: 20px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --xq-background: var(--xq-ink);
+    --xq-surface: #25273D;
+    --xq-text-primary: var(--xq-white);
+    --xq-text-secondary: var(--xq-mist);
+    --xq-divider: #34364F;
+    --xq-accent: #9C9EF0;
+    --xq-accent-pressed: var(--xq-mist);
+    --xq-on-accent: var(--xq-ink);
+    --xq-positive: var(--xq-teal-bright);
+    --xq-negative: #FF6B6F;
+    --xq-chart-1: #9C9EF0;
+    --xq-chart-2: var(--xq-teal-bright);
+  }
+}

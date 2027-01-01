@@ -104,7 +104,7 @@ struct SuperAppRootView: View {
                 .tag(SuperAppTab.fitness)
             }
         }
-        .tint(XQPalette.ink)
+        .tint(XQPalette.accent)
         .background(TabBarAccessibilityBridge())
     }
 }

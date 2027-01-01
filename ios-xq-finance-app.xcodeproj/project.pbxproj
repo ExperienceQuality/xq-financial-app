@@ -13,17 +13,20 @@
 		08C88FF892F0A611923AD372 /* FinanceCoordinating.swift in Sources */ = {isa = PBXBuildFile; fileRef = D412F2C5564A9BB91274503C /* FinanceCoordinating.swift */; };
 		110B062CF39E87D31F2A33FB /* AppCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA5B7BAAEFFBB0A99732CC81 /* AppCoordinatorTests.swift */; };
 		112B233642D3D5BEA4289F54 /* FitnessViewModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AF9DA6D8EFEA611DF88765E /* FitnessViewModels.swift */; };
+		157C0F30FC170360E43395BE /* FinanceOnlyShellTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CB591DE800291C44F665604 /* FinanceOnlyShellTests.swift */; };
 		221B0215C80032927EBC8D14 /* SevenDaySnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2A10C6DF7AB96D2AB390FA8 /* SevenDaySnapshotTests.swift */; };
 		245091479E23AE52E7D1D633 /* FinanceViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B3CD98AFB5A8D92207BE90 /* FinanceViewModelTests.swift */; };
 		26B4A21D1BE9529A0EFA0CD9 /* FitnessCoordinatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B22394CD5B4D9DCC9B95CA1 /* FitnessCoordinatorView.swift */; };
 		27F1DE3B7268A7888F788B50 /* PersistenceSmokeTestRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEC87E882799EE91D19ABC23 /* PersistenceSmokeTestRunner.swift */; };
 		2A40E776DF24C07834E046B0 /* FitnessTabCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB801B5D596ABD4EC1A1C229 /* FitnessTabCoordinator.swift */; };
+		2D2AFBC8C05DE2108D7D7138 /* AppFeatureFlags.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85A15CC19D13A7CFC5F099BA /* AppFeatureFlags.swift */; };
 		2F76FA0DE387F826D99FA374 /* AssetModelScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E68A477F094E63391EFD533 /* AssetModelScreens.swift */; };
 		3483ACEEB92FC6C52CB1D047 /* MultiDayExerciseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 290F4FB1B680FB5BC8110DF7 /* MultiDayExerciseTests.swift */; };
 		3528B17415D5DFF1FEED8735 /* FinanceCoordinatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3041C2043A51AD6D75DE2F70 /* FinanceCoordinatorView.swift */; };
 		3ED1C5BDA904489806C52C61 /* FinanceCore in Frameworks */ = {isa = PBXBuildFile; productRef = 2D873678325DDA0966A507BE /* FinanceCore */; };
 		467ECC4C9A251CAD3B0A651F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DE2628BB9C63DAC245D5C6B3 /* Assets.xcassets */; };
 		493009F225460AF74C919EBF /* AssetModelViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E069388DD87B0498B05FDA6 /* AssetModelViews.swift */; };
+		4ED1367B4B134D5BC54EC8C7 /* AppFeatureFlagsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FB9D68CCC46903DF763BA11 /* AppFeatureFlagsTests.swift */; };
 		54B65F3D891399AE79A62E08 /* CharacterizationContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AFAA93ABAF76003807A9424 /* CharacterizationContractTests.swift */; };
 		5BD512AD15C0A6F2820B2C82 /* XQXCUITestSupport in Frameworks */ = {isa = PBXBuildFile; productRef = D0B2DA7F84CBB7CFC113AAD5 /* XQXCUITestSupport */; };
 		67745C81C2465B1198584425 /* FitnessCoordinating.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6F79D34D350D369012D670C /* FitnessCoordinating.swift */; };
@@ -48,6 +51,7 @@
 		B1C8ACBC93FE8AFCFE61CBE0 /* XQAccessibilityIdentifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C55DCABEC2C9E80108AA07E1 /* XQAccessibilityIdentifier.swift */; };
 		B343746F0BA6B6455074F73A /* RoutineListScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F0881CFB27014592EBC7A07 /* RoutineListScreen.swift */; };
 		C060250CED5EE3FB5E9473A1 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD4B6A59787BAB97B7C2FBB1 /* App.swift */; };
+		C65719FB76E79B0B308B1E88 /* FitnessHiddenLoadIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FF46FCAF35E86B999EF5A3B /* FitnessHiddenLoadIntegrationTests.swift */; };
 		C77A38AA3D3DA87958FAD862 /* SuperAppContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4307A1E9B08BFF8BAD80C1 /* SuperAppContractTests.swift */; };
 		CE541F2D08661B4E605B9FE0 /* RoutineListTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3760F326307F8A031491B9E0 /* RoutineListTests.swift */; };
 		D080E0961EAA7CF743D5C579 /* XQAccessibilityIdentifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C55DCABEC2C9E80108AA07E1 /* XQAccessibilityIdentifier.swift */; };
@@ -89,6 +93,7 @@
 		02AF278EAC6A763ED2B8B48D /* ios-xq-finance-app.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "ios-xq-finance-app.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		0329BE508A08A08ACC8274EC /* ExerciseEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseEditorView.swift; sourceTree = "<group>"; };
 		04C17AC0404D1ADF77E7107D /* AppRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRoute.swift; sourceTree = "<group>"; };
+		0FF46FCAF35E86B999EF5A3B /* FitnessHiddenLoadIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FitnessHiddenLoadIntegrationTests.swift; sourceTree = "<group>"; };
 		182B4A45027949E88F38C1B6 /* FitnessViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FitnessViews.swift; sourceTree = "<group>"; };
 		1F0881CFB27014592EBC7A07 /* RoutineListScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineListScreen.swift; sourceTree = "<group>"; };
 		230432BCB88B2F73ABC6C932 /* RoutineWorkspaceScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineWorkspaceScreen.swift; sourceTree = "<group>"; };
@@ -98,6 +103,7 @@
 		3041C2043A51AD6D75DE2F70 /* FinanceCoordinatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinanceCoordinatorView.swift; sourceTree = "<group>"; };
 		36A8E15BC940BF4088005EF8 /* FitnessTestApplication.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FitnessTestApplication.swift; sourceTree = "<group>"; };
 		3760F326307F8A031491B9E0 /* RoutineListTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineListTests.swift; sourceTree = "<group>"; };
+		3CB591DE800291C44F665604 /* FinanceOnlyShellTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinanceOnlyShellTests.swift; sourceTree = "<group>"; };
 		3D8C88E7222BD5D3AC928A4F /* SnapshotMaintainedProgressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotMaintainedProgressTests.swift; sourceTree = "<group>"; };
 		3E069388DD87B0498B05FDA6 /* AssetModelViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetModelViews.swift; sourceTree = "<group>"; };
 		4122956E4DC4AA5B000B36FF /* SnapshotReportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotReportView.swift; sourceTree = "<group>"; };
@@ -114,7 +120,9 @@
 		7F8476E28345704DD67DF319 /* CharacterizationUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterizationUITests.swift; sourceTree = "<group>"; };
 		810F592D90DDB2F41D38015B /* FitnessRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FitnessRouter.swift; sourceTree = "<group>"; };
 		812300C42A31FA8950FD2845 /* ios-xq-finance-appUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = "ios-xq-finance-appUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		85A15CC19D13A7CFC5F099BA /* AppFeatureFlags.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFeatureFlags.swift; sourceTree = "<group>"; };
 		8A0C31B0C31C582D493679F4 /* EditorModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorModelTests.swift; sourceTree = "<group>"; };
+		8FB9D68CCC46903DF763BA11 /* AppFeatureFlagsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFeatureFlagsTests.swift; sourceTree = "<group>"; };
 		905B9071D381918D7C83A1AE /* FitnessCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = FitnessCore; path = FitnessCore; sourceTree = SOURCE_ROOT; };
 		9AF9DA6D8EFEA611DF88765E /* FitnessViewModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FitnessViewModels.swift; sourceTree = "<group>"; };
 		9D4307A1E9B08BFF8BAD80C1 /* SuperAppContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuperAppContractTests.swift; sourceTree = "<group>"; };
@@ -169,11 +177,13 @@
 			isa = PBXGroup;
 			children = (
 				CA5B7BAAEFFBB0A99732CC81 /* AppCoordinatorTests.swift */,
+				8FB9D68CCC46903DF763BA11 /* AppFeatureFlagsTests.swift */,
 				2AFAA93ABAF76003807A9424 /* CharacterizationContractTests.swift */,
 				8A0C31B0C31C582D493679F4 /* EditorModelTests.swift */,
 				741E48C3D456EFE1196CC5D3 /* FinanceCoordinatorTests.swift */,
 				A0B3CD98AFB5A8D92207BE90 /* FinanceViewModelTests.swift */,
 				F9842107EFB4A1A60A6DA7A2 /* FitnessCoordinatorTests.swift */,
+				0FF46FCAF35E86B999EF5A3B /* FitnessHiddenLoadIntegrationTests.swift */,
 				D235C1636C8F75859EB9AC76 /* FitnessViewModelTests.swift */,
 				9D4307A1E9B08BFF8BAD80C1 /* SuperAppContractTests.swift */,
 			);
@@ -185,6 +195,7 @@
 			children = (
 				9DD66C9365D9EB3E4C3A2641 /* AppCoordinator.swift */,
 				C3C8B8E9AEF64DDDE50F51DE /* AppDependencyContainer.swift */,
+				85A15CC19D13A7CFC5F099BA /* AppFeatureFlags.swift */,
 				04C17AC0404D1ADF77E7107D /* AppRoute.swift */,
 				BCAA57C5CFC0F81418D645F8 /* FinanceTabCoordinator.swift */,
 				DB801B5D596ABD4EC1A1C229 /* FitnessTabCoordinator.swift */,
@@ -220,6 +231,7 @@
 				9E68A477F094E63391EFD533 /* AssetModelScreens.swift */,
 				7F8476E28345704DD67DF319 /* CharacterizationUITests.swift */,
 				51DDD35EE0AA748D70871B6B /* ExerciseEditorValidationTests.swift */,
+				3CB591DE800291C44F665604 /* FinanceOnlyShellTests.swift */,
 				36A8E15BC940BF4088005EF8 /* FitnessTestApplication.swift */,
 				290F4FB1B680FB5BC8110DF7 /* MultiDayExerciseTests.swift */,
 				426782CD3DE32D0B7BB431AE /* RoutineEditorScreen.swift */,
@@ -441,11 +453,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				110B062CF39E87D31F2A33FB /* AppCoordinatorTests.swift in Sources */,
+				4ED1367B4B134D5BC54EC8C7 /* AppFeatureFlagsTests.swift in Sources */,
 				54B65F3D891399AE79A62E08 /* CharacterizationContractTests.swift in Sources */,
 				6D6E73BE5A98FC17649E9E5E /* EditorModelTests.swift in Sources */,
 				6EFBA92E2E6BC990555E7399 /* FinanceCoordinatorTests.swift in Sources */,
 				245091479E23AE52E7D1D633 /* FinanceViewModelTests.swift in Sources */,
 				EC93CC361C1C54BAACC60C03 /* FitnessCoordinatorTests.swift in Sources */,
+				C65719FB76E79B0B308B1E88 /* FitnessHiddenLoadIntegrationTests.swift in Sources */,
 				FFC1EFF03E991B4D84C60678 /* FitnessViewModelTests.swift in Sources */,
 				C77A38AA3D3DA87958FAD862 /* SuperAppContractTests.swift in Sources */,
 			);
@@ -458,6 +472,7 @@
 				C060250CED5EE3FB5E9473A1 /* App.swift in Sources */,
 				7CA27EB458783170228840B0 /* AppCoordinator.swift in Sources */,
 				8B875AAC6F22E957E8DDF4AF /* AppDependencyContainer.swift in Sources */,
+				2D2AFBC8C05DE2108D7D7138 /* AppFeatureFlags.swift in Sources */,
 				A42828AF2A7A6E7933E39B31 /* AppRoute.swift in Sources */,
 				493009F225460AF74C919EBF /* AssetModelViews.swift in Sources */,
 				8D84EFA8C1BBC750CBAB7CA6 /* ExerciseEditorView.swift in Sources */,
@@ -493,6 +508,7 @@
 				2F76FA0DE387F826D99FA374 /* AssetModelScreens.swift in Sources */,
 				DB93F945FF15CC9A8FBA1D48 /* CharacterizationUITests.swift in Sources */,
 				F5B1E6FC5101F7FA8C058331 /* ExerciseEditorValidationTests.swift in Sources */,
+				157C0F30FC170360E43395BE /* FinanceOnlyShellTests.swift in Sources */,
 				8C5D7F0754BA0E669DAF0BF6 /* FitnessAccessibility.swift in Sources */,
 				7B0F113AAC9CDFCE01C49A64 /* FitnessTestApplication.swift in Sources */,
 				3483ACEEB92FC6C52CB1D047 /* MultiDayExerciseTests.swift in Sources */,

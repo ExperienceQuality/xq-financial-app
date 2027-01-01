@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="30" viewBox="0 0 130 120" role="img" aria-label="Experience Quality logo">
+<defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="130" height="120"><rect width="130" height="120" fill="#fff"/><path d="M59.5 39.4 A32 32 0 0 1 71.5 30.5" fill="none" stroke="#000" stroke-width="21"/></mask></defs>
+<g mask="url(#m)"><circle cx="84" cy="60" r="32" fill="none" stroke="#0E8C7E" stroke-width="14"/><circle cx="46" cy="60" r="32" fill="none" stroke="#2B2D8C" stroke-width="14"/></g>
+<path d="M58 40.8 A32 32 0 0 1 73 29.8" fill="none" stroke="#0E8C7E" stroke-width="14"/>
+<path d="M65 47 L68 57 L78 60 L68 63 L65 73 L62 63 L52 60 L62 57 L65 47" fill="#F2A33A"/>
+</svg>

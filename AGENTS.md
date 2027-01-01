@@ -17,6 +17,12 @@
 - **D9:** Simulator is the UI-test evidence channel; see
   `.cursor/rules/xcuitest-device.mdc`. Physical device remains for local checks.
 
+# XQ brand (app-specific)
+
+- UI, colour, icon and logo work follows `xq-brand/BRAND.md`; tokens in
+  `xq-brand/tokens/tokens.json`. In code use `XQPalette` / `XQBrand` from
+  `App/Theme/XQPalette.swift`, not raw hex or system accent colours.
+
 <!-- XQ_SQUAD_MANAGED_START version:v4.1.0 -->
 *Managed by `ExperienceQuality/xq-squad`. Updates modify only this section.*
 

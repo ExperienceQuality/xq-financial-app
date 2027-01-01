@@ -132,7 +132,7 @@ private struct ProgressIndicatorBadge: View {
     private var color: Color {
         switch indicator {
         case .first, .maintained: .secondary
-        case .increased: .green
+        case .increased: XQPalette.positive
         case .decreased: XQPalette.destructive
         }
     }

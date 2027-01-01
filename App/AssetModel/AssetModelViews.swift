@@ -180,7 +180,7 @@ private struct AssetModelRow: View {
         HStack(spacing: 12) {
             Image(systemName: isSelected ? "chart.pie.fill" : "chart.pie")
                 .font(.title2)
-                .foregroundStyle(isSelected ? .blue : .secondary)
+                .foregroundStyle(isSelected ? XQPalette.accent : .secondary)
                 .frame(width: 32)
             VStack(alignment: .leading, spacing: 3) {
                 Text(asset.code).font(.headline)

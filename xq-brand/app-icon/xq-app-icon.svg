@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="Experience Quality app icon">
+<rect width="1024" height="1024" fill="#2B2D8C"/><g transform="translate(512 512) scale(6.0) translate(-65 -60)"><defs><mask id="mi" maskUnits="userSpaceOnUse" x="0" y="0" width="130" height="120"><rect width="130" height="120" fill="#fff"/><path d="M59.5 39.4 A32 32 0 0 1 71.5 30.5" fill="none" stroke="#000" stroke-width="19"/></mask></defs>
+<g mask="url(#mi)"><circle cx="84" cy="60" r="32" fill="none" stroke="#3FD1BE" stroke-width="12"/><circle cx="46" cy="60" r="32" fill="none" stroke="#FFFFFF" stroke-width="12"/></g>
+<path d="M58 40.8 A32 32 0 0 1 73 29.8" fill="none" stroke="#3FD1BE" stroke-width="12"/>
+<path d="M65 47 L68 57 L78 60 L68 63 L65 73 L62 63 L52 60 L62 57 L65 47" fill="#F2A33A"/></g>
+</svg>

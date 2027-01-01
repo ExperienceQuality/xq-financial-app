@@ -71,7 +71,7 @@ struct RoutineWorkspaceView: View {
                                     Button("Rename") {
                                         viewModel.showRenameTrainingSession(day.id)
                                     }
-                                    .tint(.blue)
+                                    .tint(XQPalette.accent)
 
                                     Button("Delete", role: .destructive) {
                                         viewModel.deleteTrainingSession(day)
@@ -133,9 +133,9 @@ private struct TrainingDayRow: View {
         HStack(spacing: 12) {
             Text(day.name.prefix(3).uppercased())
                 .font(.caption.bold())
-                .foregroundStyle(.white)
+                .foregroundStyle(XQBrand.Semantic.onAccent)
                 .frame(width: 34, height: 34)
-                .background(.blue.gradient, in: Circle())
+                .background(XQPalette.accent.gradient, in: Circle())
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(day.name)

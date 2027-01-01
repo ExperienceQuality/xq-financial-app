@@ -58,3 +58,7 @@ fastlane/test_output
 *.swp
 *~
 .vscode/
+
+# xq-sdlc local state (hooks)
+.xq-sdlc/last-verify.json
+.xq-sdlc/stop-gate-state.json

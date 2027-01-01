@@ -7,7 +7,7 @@ description: Write implementation plan for xq-sdlc from an approved spec — pla
 
 Turn an **approved** `spec.md` into `plan.md` that **build** can execute step by step.
 
-Canonical upstream rules: [docs/artifacts.md](docs/artifacts.md).
+Canonical upstream rules: [.claude/xq-sdlc/docs/artifacts.md](../../xq-sdlc/docs/artifacts.md).
 
 ## Agent rules (approval)
 
@@ -17,6 +17,7 @@ Set `status` to `draft` or `in-review` only — **never** `approved`. A person a
 
 - Feature slug and `intent/<feature-slug>/spec.md` present (cross-repo: sub-spec with `parent:` set).
 - **setup** skill has filled `.xq-sdlc/config.yml` commands (for verification ideas).
+- Write the feature slug, alone, to `.xq-sdlc/active-feature` (gitignored) so the stage gate checks the right spec.
 
 ## Upstream gate (mandatory)
 
@@ -30,7 +31,7 @@ Before writing or updating `plan.md`, verify approvals:
 If any upstream artifact is not `approved`:
 
 1. For cross-repo sub-specs: re-fetch parent intent body and shared spec comment; if **either** is not `approved`, set this repo’s `intent/<slug>/spec.md` to `status: draft` in the same edit (clear approval fields when resetting).
-2. For single-repo: if intent is not `approved`, set local `spec.md` to `draft` when cascade applies ([docs/artifacts.md](docs/artifacts.md)).
+2. For single-repo: if intent is not `approved`, set local `spec.md` to `draft` when cascade applies ([.claude/xq-sdlc/docs/artifacts.md](../../xq-sdlc/docs/artifacts.md)).
 3. **Stop** and explain which upstream approval is missing.
 
 Cross-repo sub-spec use requires parent intent **and** shared spec comment both still `approved` — same gate as **spec** sub-spec path.
@@ -43,7 +44,7 @@ Read `intent/<feature-slug>/summary.md` first for context.
 
 2. **Template** — `.claude/xq-sdlc/templates/plan.md` → `intent/<feature-slug>/plan.md`:
    - YAML: `feature`, `stage: plan`, `status: draft`.
-   - **Ordered steps** — Numbered, small, each completable and verifiable alone.
+   - **Ordered steps** — Numbered with a checkbox (`1. [ ] …`), small, each completable and verifiable alone.
    - **Files to change** — Paths (and brief note) grouped by step where helpful.
    - **Verification** — Per step (or group): command from config, automated check, or explicit manual test.
 

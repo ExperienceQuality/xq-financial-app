@@ -62,3 +62,8 @@ fastlane/test_output
 # xq-sdlc local state (hooks)
 .xq-sdlc/last-verify.json
 .xq-sdlc/stop-gate-state.json
+.xq-sdlc/active-feature
+
+# xq-sdlc skills (keep tracked)
+!/.claude/skills/build/
+!/.claude/skills/build/**

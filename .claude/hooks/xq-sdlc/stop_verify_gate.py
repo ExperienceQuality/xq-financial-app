@@ -2,105 +2,99 @@
 """Stop hook: require passing verify since last code change (#21)."""
 from __future__ import annotations
 
-import json
 import os
 import sys
-from datetime import datetime, timezone
-from pathlib import Path
+from typing import Any, Optional
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from common import (
-    VerifyRecord,
+    FINGERPRINT_UNAVAILABLE,
     deny,
     project_dir,
     read_hook_input,
     working_tree_state,
 )
+from gate_state import (
+    STATE_FILE,
+    VERIFY_FILE,
+    load_json,
+    now,
+    parse_time,
+    save_json,
+    set_baseline,
+)
 
-STATE_FILE = "stop-gate-state.json"
-VERIFY_FILE = "last-verify.json"
 MAX_CONSECUTIVE_BLOCKS = 3
 
 
-def load_json(path: Path) -> dict:
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return {}
-
-
-def save_state(path: Path, data: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+def block_reason(
+    tree: str, verify: dict[str, Any], baseline: Optional[dict[str, Any]]
+) -> Optional[str]:
+    """Why the session may not stop yet, or None when it may."""
+    if verify.get("passed") is True and verify.get("tree_state") == tree:
+        return None
+    if baseline and baseline.get("tree") == tree:
+        failed_this_session = verify.get("passed") is False and parse_time(
+            verify.get("finished_at")
+        ) >= parse_time(baseline.get("started_at"))
+        if not failed_this_session:
+            return None
+    if tree == FINGERPRINT_UNAVAILABLE:
+        return (
+            "xq-sdlc verify gate: git could not read the working tree, so the last verify "
+            "cannot be checked. Run `git status` to find the problem."
+        )
+    if verify.get("passed") is not True:
+        return "xq-sdlc verify gate: no passing verify run on record. Run the **verify** skill."
+    return (
+        "xq-sdlc verify gate: code changed since the last passing verify. "
+        "Run the **verify** skill again."
+    )
 
 
 def main() -> None:
     hook_input = read_hook_input()
-    if hook_input.get("stop_hook_active"):
-        # Already continued from a stop hook; avoid tight loops with cap below anyway
-        pass
-
     project = project_dir(hook_input)
-    state_path = project / ".xq-sdlc" / STATE_FILE
-    verify_path = project / ".xq-sdlc" / VERIFY_FILE
     tree = working_tree_state(project)
     if tree is None:
         sys.exit(0)
 
+    state_path = project / STATE_FILE
     state = load_json(state_path)
     streak = int(state.get("consecutive_blocks", 0))
     streak_tree = state.get("tree_at_streak_start")
+    session_id = hook_input.get("session_id")
+    baseline = (state.get("sessions") or {}).get(session_id)
+    if session_id and baseline is None:
+        # SessionStart did not run for this session, for example because xq-sdlc was
+        # installed or upgraded during it. Gate changes from here on.
+        set_baseline(state, session_id, tree)
+        save_json(state_path, state)
+        sys.exit(0)
 
-    verify_raw = load_json(verify_path)
-    verify = VerifyRecord.from_json(verify_raw) if verify_raw else None
-
-    needs_block = False
-    reason = (
-        "xq-sdlc verify gate: run the **verify** skill before stopping. "
-        "Build, lint, and test must pass and be recorded in `.xq-sdlc/last-verify.json`."
-    )
-    if verify is None or not verify.passed:
-        needs_block = True
-        reason = (
-            "xq-sdlc verify gate: no passing verify run on record. Run the **verify** skill."
-        )
-    elif verify.tree_state != tree:
-        needs_block = True
-        reason = (
-            "xq-sdlc verify gate: code changed since the last passing verify. "
-            "Run the **verify** skill again."
-        )
-
-    if not needs_block:
+    reason = block_reason(tree, load_json(project / VERIFY_FILE), baseline)
+    if reason is None:
         if streak:
-            save_state(state_path, {"consecutive_blocks": 0, "tree_at_streak_start": None})
+            state.update(consecutive_blocks=0, tree_at_streak_start=None)
+            save_json(state_path, state)
         sys.exit(0)
 
     if streak >= MAX_CONSECUTIVE_BLOCKS and streak_tree == tree:
-        save_state(
-            state_path,
-            {
-                "consecutive_blocks": 0,
-                "tree_at_streak_start": None,
-                "allowed_stop_at": datetime.now(timezone.utc).isoformat(),
-            },
-        )
+        state.update(consecutive_blocks=0, tree_at_streak_start=None, allowed_stop_at=now())
+        save_json(state_path, state)
         print(
-            "xq-sdlc verify gate: allowing stop after repeated blocks without progress.",
-            file=sys.stderr,
+            '{"systemMessage": "xq-sdlc verify gate: allowing stop after repeated blocks '
+            'without progress. The code is NOT verified."}'
         )
         sys.exit(0)
 
-    new_streak = streak + 1 if streak_tree == tree else 1
-    save_state(
-        state_path,
-        {
-            "consecutive_blocks": new_streak,
-            "tree_at_streak_start": tree if new_streak == 1 else streak_tree,
-            "last_blocked_at": datetime.now(timezone.utc).isoformat(),
-        },
+    state.update(
+        consecutive_blocks=streak + 1 if streak_tree == tree else 1,
+        tree_at_streak_start=tree,
+        last_blocked_at=now(),
     )
+    save_json(state_path, state)
     deny(reason)
 
 

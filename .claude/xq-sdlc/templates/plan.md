@@ -12,9 +12,9 @@ approved_at:
 
 <!-- Numbered sequence of work. Each step should be small enough to verify alone. -->
 
-1.
-2.
-3.
+1. [ ]
+2. [ ]
+3. [ ]
 
 ## Files to change
 

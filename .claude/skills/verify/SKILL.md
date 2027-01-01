@@ -53,28 +53,18 @@ If after **5** rounds any command still fails, **stop**, print remaining failure
 
 ## Record for the Stop hook (#21)
 
-After the final round, write **`.xq-sdlc/last-verify.json`** (gitignored; install adds it to `.gitignore`):
+After the final round, record the result with the installed script. Do not write the file by hand:
 
-```json
-{
-  "passed": true,
-  "finished_at": "<ISO-8601 UTC>",
-  "tree_state": "<git HEAD>:clean|dirty",
-  "commit": "<git rev-parse HEAD>",
-  "rounds": 3,
-  "commands": {
-    "build": "pass",
-    "lint": "pass",
-    "test": "pass"
-  }
-}
+```sh
+python3 .claude/hooks/xq-sdlc/record_verify.py --build pass --lint pass --test pass --rounds 1
 ```
 
-- Set `passed` to `false` if any command failed after all rounds.
-- `tree_state` must match what the Stop hook computes: `git rev-parse HEAD`, then `:` + `dirty` if `git diff-index --quiet HEAD --` fails, else `clean`.
-- If not a git repo, omit verify recording and tell the person the Stop hook may not apply.
+- Each result is `pass`, `fail`, or `skipped` (empty command in config). Any `fail` records the run as failed.
+- The script writes `.xq-sdlc/last-verify.json` (gitignored) with a hash of the code. Any later code change, including a new file, makes the record stale; committing the same code does not.
+- Run it straight after the last round, before any further code edit.
+- If it reports that git cannot read the working tree, tell the person; nothing was recorded.
 
-The stage-gate **Stop** hook reads this file; do not skip writing it when verify finishes.
+The stage-gate **Stop** hook reads this file; do not skip recording when verify finishes.
 
 ## Report (stdout / handoff message)
 
@@ -99,4 +89,4 @@ Under **Done** or **Decisions in force**, record verify outcome: date, pass/fail
 
 ## Reference
 
-- Config format: **setup** skill; artifacts: [docs/artifacts.md](docs/artifacts.md)
+- Config format: **setup** skill; artifacts: [.claude/xq-sdlc/docs/artifacts.md](../../xq-sdlc/docs/artifacts.md)

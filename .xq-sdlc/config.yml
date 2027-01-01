@@ -1,0 +1,6 @@
+# Repo commands used by verify and the stage gate. Filled by the setup skill.
+commands:
+  build: ./scripts/build.sh
+  test: ./scripts/run-package-tests.sh && ./scripts/run-unit-tests.sh
+  lint: swiftlint lint --config .swiftlint.yml --strict && ./scripts/check-architecture.sh && ./scripts/check-architecture.sh --fixtures
+parent_repo: ExperienceQuality/.github

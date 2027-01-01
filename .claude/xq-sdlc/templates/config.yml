@@ -1,0 +1,6 @@
+# Repo commands used by verify and the stage gate. Filled by the setup skill.
+commands:
+  build: ""
+  test: ""
+  lint: ""
+parent_repo: ExperienceQuality/.github

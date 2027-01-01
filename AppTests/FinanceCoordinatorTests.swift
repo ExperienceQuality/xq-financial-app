@@ -25,12 +25,9 @@ final class FinanceCoordinatorTests: XCTestCase {
         coordinator.dismissSheet()
         XCTAssertNil(coordinator.sheet)
 
-        coordinator.showUnits(assetID: assetID, operation: .add)
-        XCTAssertEqual(coordinator.sheet, .units(assetID, .add))
+        coordinator.showUnits(assetID: assetID)
+        XCTAssertEqual(coordinator.sheet, .units(assetID))
         XCTAssertTrue(coordinator.path.isEmpty)
-
-        coordinator.showUnits(assetID: assetID, operation: .subtract)
-        XCTAssertEqual(coordinator.sheet, .units(assetID, .subtract))
 
         coordinator.dismissSheet()
         XCTAssertNil(coordinator.sheet)
@@ -79,13 +76,27 @@ final class FinanceCoordinatorTests: XCTestCase {
         XCTAssertTrue(coordinator.path.isEmpty)
     }
 
+    func testUnitsSheetPresentsAndDismissesWithoutRoute() {
+        let coordinator = FinanceTabCoordinator()
+        let assetID = UUID()
+
+        coordinator.showUnits(assetID: assetID)
+        XCTAssertEqual(coordinator.sheet, .units(assetID))
+        XCTAssertNotEqual(coordinator.sheet, .units(UUID()))
+        XCTAssertTrue(coordinator.path.isEmpty)
+
+        coordinator.dismissSheet()
+        XCTAssertNil(coordinator.sheet)
+        XCTAssertTrue(coordinator.path.isEmpty)
+    }
+
     func testShowMethodsDoNotInventFinanceRoute() {
         let coordinator = FinanceTabCoordinator()
         let assetID = UUID()
 
         coordinator.showAddAsset()
         coordinator.showEditPrice(assetID: assetID)
-        coordinator.showUnits(assetID: assetID, operation: .add)
+        coordinator.showUnits(assetID: assetID)
         coordinator.showExchangeRate()
         coordinator.confirmDelete(
             asset: FinancialAsset(

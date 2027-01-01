@@ -82,49 +82,39 @@ final class UnitEditorViewModel {
     private let store: FinanceStore
     private let coordinator: any FinanceCoordinating
     let assetID: UUID
-    let operation: UnitOperation
+    private let prefilledAmount: String
 
     var amount = ""
     var errorMessage: String?
 
-    var availableUnits: Double? {
-        store.asset(id: assetID)?.totalUnits
+    var currentUnits: Double? {
+        store.asset(id: assetID)?.units
     }
 
     init(
         store: FinanceStore,
         assetID: UUID,
-        operation: UnitOperation,
         coordinator: any FinanceCoordinating
     ) {
         self.store = store
         self.assetID = assetID
-        self.operation = operation
         self.coordinator = coordinator
+        prefilledAmount = store.asset(id: assetID)?.units.plainNumber ?? ""
+        amount = prefilledAmount
     }
 
     func save() {
+        // Untouched prefill: keep the stored count as-is (it may carry more than 6 decimals).
+        if currentUnits != nil, amount == prefilledAmount {
+            coordinator.dismissSheet()
+            return
+        }
         guard let value = amount.decimalInput else {
             errorMessage = FinanceStoreError.unitsInvalid.errorDescription
             return
         }
         do {
-            let transactionID = UUID()
-            if operation == .add {
-                try store.send(.addUnits(
-                    assetID: assetID,
-                    transactionID: transactionID,
-                    occurredAt: .now,
-                    units: value
-                ))
-            } else {
-                try store.send(.subtractUnits(
-                    assetID: assetID,
-                    transactionID: transactionID,
-                    occurredAt: .now,
-                    units: value
-                ))
-            }
+            try store.send(.setUnits(assetID: assetID, units: value))
             coordinator.dismissSheet()
         } catch {
             errorMessage = error.financeMessage

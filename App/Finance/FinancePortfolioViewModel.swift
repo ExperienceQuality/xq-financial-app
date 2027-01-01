@@ -36,12 +36,8 @@ final class FinancePortfolioViewModel {
         coordinator.showEditPrice(assetID: assetID)
     }
 
-    func showAddUnits(assetID: UUID) {
-        coordinator.showUnits(assetID: assetID, operation: .add)
-    }
-
-    func showSubtractUnits(assetID: UUID) {
-        coordinator.showUnits(assetID: assetID, operation: .subtract)
+    func showUpdateUnits(assetID: UUID) {
+        coordinator.showUnits(assetID: assetID)
     }
 
     func requestDelete(_ asset: FinancialAsset) {

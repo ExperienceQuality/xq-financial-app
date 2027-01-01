@@ -4,14 +4,14 @@ import Foundation
 enum FinanceSheetDestination: Identifiable, Equatable {
     case addAsset
     case editPrice(UUID)
-    case units(UUID, UnitOperation)
+    case units(UUID)
     case exchangeRate
 
     var id: String {
         switch self {
         case .addAsset: "add-asset"
         case .editPrice(let id): "edit-price-\(id)"
-        case let .units(id, operation): "units-\(id)-\(operation.rawValue)"
+        case .units(let id): "units-\(id)"
         case .exchangeRate: "exchange-rate"
         }
     }
@@ -33,7 +33,7 @@ enum FinanceAlert: Identifiable, Equatable {
 protocol FinanceCoordinating: AnyObject {
     func showAddAsset()
     func showEditPrice(assetID: UUID)
-    func showUnits(assetID: UUID, operation: UnitOperation)
+    func showUnits(assetID: UUID)
     func showExchangeRate()
     func dismissSheet()
     func confirmDelete(asset: FinancialAsset)

@@ -41,9 +41,7 @@ enum AssetModelAccessibility {
     static let editPrice = "xq.asset.edit-price"
     static let priceEditorField = "xq.price-editor.price"
     static let priceEditorSave = "xq.price-editor.save"
-    static let addUnits = "xq.asset.add-units"
-    static let subtractUnits = "xq.asset.subtract-units"
-    static let transactionRow = "xq.asset.unit-transaction"
+    static let updateUnits = "xq.asset.update-units"
     static let deleteAsset = "xq.asset.delete"
     static let codeField = "xq.asset-editor.code"
     static let nameField = "xq.asset-editor.name"
@@ -288,29 +286,28 @@ struct AssetModelDetailScreen: ScreenObject {
     var code: XCUIElement { application.staticTexts[AssetModelAccessibility.assetCode] }
     var units: XCUIElement { application.descendants(matching: .any)[AssetModelAccessibility.assetUnits] }
     var price: XCUIElement { application.descendants(matching: .any)[AssetModelAccessibility.assetPrice] }
+    /// The Price row sits below the fold on small screens (e.g. iPhone SE); scroll it into view first.
+    func revealPrice() -> XCUIElement {
+        scrollUntilHittable(price)
+        return price
+    }
     var nativeTotal: XCUIElement {
         application.descendants(matching: .any)[AssetModelAccessibility.assetNativeTotal]
     }
     var editPriceButton: XCUIElement { application.buttons[AssetModelAccessibility.editPrice] }
-    var addUnitsButton: XCUIElement { application.buttons[AssetModelAccessibility.addUnits] }
-    var subtractUnitsButton: XCUIElement { application.buttons[AssetModelAccessibility.subtractUnits] }
+    /// The detail button and the quick action share one identifier; prefer whichever is hittable.
+    var updateUnitsButton: XCUIElement {
+        let matches = application.buttons.matching(identifier: AssetModelAccessibility.updateUnits)
+        for index in 0..<matches.count where matches.element(boundBy: index).isHittable {
+            return matches.element(boundBy: index)
+        }
+        return matches.firstMatch
+    }
     var deleteButton: XCUIElement { application.buttons[AssetModelAccessibility.deleteAsset] }
-    var transactionRows: XCUIElementQuery {
-        application.descendants(matching: .any)
-            .matching(identifier: AssetModelAccessibility.transactionRow)
-    }
 
-    @discardableResult
-    func scrollToTransaction(at index: Int = 0) -> Self {
-        let row = transactionRows.element(boundBy: index)
-        scrollUntilHittable(row)
-        return self
-    }
-
-    func openUnits(operation: String) -> AssetModelUnitEditorScreen {
-        let operationButton = application.buttons[operation]
-        scrollUntilHittable(operationButton)
-        operationButton.tapWhenHittable()
+    func openUpdateUnits() -> AssetModelUnitEditorScreen {
+        scrollUntilHittable(updateUnitsButton)
+        updateUnitsButton.tapWhenHittable()
         return AssetModelUnitEditorScreen(application: application)
     }
 
@@ -393,10 +390,22 @@ struct AssetModelUnitEditorScreen: ScreenObject {
 
     var amountField: XCUIElement { application.textFields[AssetModelAccessibility.unitAmountField] }
     var saveButton: XCUIElement { application.buttons[AssetModelAccessibility.unitSave] }
+    /// "Current: N units" text below the field. Found by label because it has no identifier.
+    var currentUnitsLabel: XCUIElement {
+        application.staticTexts
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "Current:"))
+            .firstMatch
+    }
 
+    /// The field is prefilled with the current count. `replaceText` clears it (256 deletes)
+    /// before typing, the same way the price editor does.
     func save(amount: String) {
         amountField.replaceText(with: amount)
         saveButton.tapWhenHittable()
+    }
+
+    func cancel() {
+        application.buttons["Cancel"].tapWhenHittable()
     }
 
     /// Saves and waits for the amount field (sheet) to leave the hierarchy.

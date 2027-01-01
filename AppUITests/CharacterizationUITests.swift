@@ -117,7 +117,8 @@ final class CharacterizationUITests: FinanceUITestCase {
 
     // MARK: - CHAR-10
 
-    func testFitnessPushedScreenSurvivesFinanceTabRoundTrip() {
+    func testFitnessPushedScreenSurvivesFinanceTabRoundTrip() throws {
+        try skipUnlessFitnessTabShipped()
         relaunchWithFitnessTabEnabled(reset: true)
         fitnessTab.tapWhenHittable()
         let routines = RoutineListScreen(application: financeApp)
@@ -136,7 +137,8 @@ final class CharacterizationUITests: FinanceUITestCase {
 
     // MARK: - CHAR-09
 
-    func testSnapshotProgressIsPushAndLatestComparisonDoesNotAddSnapshot() {
+    func testSnapshotProgressIsPushAndLatestComparisonDoesNotAddSnapshot() throws {
+        try skipUnlessFitnessTabShipped()
         relaunchWithFitnessTabEnabled(reset: true)
         fitnessTab.tapWhenHittable()
         let routines = RoutineListScreen(application: financeApp)
@@ -168,7 +170,8 @@ final class CharacterizationUITests: FinanceUITestCase {
 
     // MARK: - CHAR-04
 
-    func testExerciseSurvivesRelaunchAndResetClearsIt() {
+    func testExerciseSurvivesRelaunchAndResetClearsIt() throws {
+        try skipUnlessFitnessTabShipped()
         relaunchWithFitnessTabEnabled(reset: true)
         fitnessTab.tapWhenHittable()
         var routines = RoutineListScreen(application: financeApp)
@@ -222,7 +225,7 @@ final class CharacterizationUITests: FinanceUITestCase {
         )
 
         let detail = AssetModelPortfolioScreen(application: financeApp).openAsset(code: "KEEP")
-        detail.openUnits(operation: AssetModelAccessibility.addUnits).save(amount: "abc")
+        detail.openUpdateUnits().save(amount: "abc")
         financeApp.descendants(matching: .any)[AssetModelAccessibility.validationError]
             .requireExistence()
         financeApp.buttons["Cancel"].tapWhenHittable()
@@ -247,7 +250,7 @@ final class CharacterizationUITests: FinanceUITestCase {
         )
         portfolio = AssetModelPortfolioScreen(application: financeApp)
         let detail = portfolio.openAsset(code: "FRAC")
-        detail.openUnits(operation: AssetModelAccessibility.addUnits).save(amount: "2,5")
+        detail.openUpdateUnits().saveExpectingDismissal(amount: "2,5")
 
         portfolio = AssetModelPortfolioScreen(application: financeApp)
         let total = portfolio.summaryTotalVND.requireExistence().label

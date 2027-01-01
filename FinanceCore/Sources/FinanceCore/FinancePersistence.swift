@@ -182,7 +182,10 @@ public final class ProductionFinancePersistence: FinancePersisting {
 
         if primaryExists {
             do {
-                return try decodeCurrent(Data(contentsOf: primaryURL))
+                let (snapshot, migrated) = try decodeCurrent(Data(contentsOf: primaryURL))
+                // A migrated snapshot is written back at once. If that fails, the migrated data is still returned.
+                if migrated { try? save(snapshot) }
+                return snapshot
             } catch let error as FinancePersistenceError {
                 if case .unsupportedSchemaVersion = error { throw error }
             } catch {
@@ -191,8 +194,12 @@ public final class ProductionFinancePersistence: FinancePersisting {
         }
         if recoveryExists {
             do {
-                let snapshot = try decodeCurrent(Data(contentsOf: recoveryURL))
-                try? writePrimaryOnly(snapshot)
+                let (snapshot, migrated) = try decodeCurrent(Data(contentsOf: recoveryURL))
+                if migrated {
+                    try? save(snapshot)
+                } else {
+                    try? writePrimaryOnly(snapshot)
+                }
                 return snapshot
             } catch let error as FinancePersistenceError {
                 if case .unsupportedSchemaVersion = error { throw error }
@@ -201,8 +208,12 @@ public final class ProductionFinancePersistence: FinancePersisting {
             }
         }
         if let secureData = try keychain.load(account: KeychainSnapshotStore.currentAccount) {
-            let snapshot = try decodeCurrent(secureData)
-            try? writeFiles(snapshot)
+            let (snapshot, migrated) = try decodeCurrent(secureData)
+            if migrated {
+                try? save(snapshot)
+            } else {
+                try? writeFiles(snapshot)
+            }
             return snapshot
         }
         if primaryExists || recoveryExists {
@@ -248,12 +259,14 @@ public final class ProductionFinancePersistence: FinancePersisting {
         }
     }
 
-    private func decodeCurrent(_ data: Data) throws -> FinancialSnapshot {
+    // `migrated` is true when the stored data was older than the current schema.
+    private func decodeCurrent(_ data: Data) throws -> (snapshot: FinancialSnapshot, migrated: Bool) {
+        let storedVersion = try Self.decoder.decode(StoredSchemaVersion.self, from: data).schemaVersion
         let snapshot = try Self.decoder.decode(FinancialSnapshot.self, from: data)
         guard snapshot.schemaVersion <= FinancialSnapshot.currentSchemaVersion else {
             throw FinancePersistenceError.unsupportedSchemaVersion(snapshot.schemaVersion)
         }
-        return snapshot
+        return (snapshot, storedVersion < FinancialSnapshot.currentSchemaVersion)
     }
 
     private func writeFiles(_ snapshot: FinancialSnapshot) throws {
@@ -316,17 +329,18 @@ public enum LegacyPortfolioMigrator {
             guard asset.currentPrice.isFinite, asset.currentPrice >= 0 else {
                 throw FinancePersistenceError.invalidLegacyData("An asset price is invalid.")
             }
-            let transactions = try asset.transactions.map { transaction -> UnitTransaction in
+            var units = 0.0
+            for transaction in asset.transactions {
                 guard transactionIDs.insert(transaction.id).inserted else {
                     throw FinancePersistenceError.invalidLegacyData("A transaction ID is duplicated.")
                 }
                 guard transaction.units.isFinite, transaction.units > 0 else {
                     throw FinancePersistenceError.invalidLegacyData("Transaction units are invalid.")
                 }
-                guard let occurredAt = legacyDateFormatter.date(from: transaction.date) else {
+                guard legacyDateFormatter.date(from: transaction.date) != nil else {
                     throw FinancePersistenceError.invalidLegacyData("A transaction date is invalid.")
                 }
-                return UnitTransaction(id: transaction.id, occurredAt: occurredAt, units: transaction.units)
+                units += transaction.units
             }
             return FinancialAsset(
                 id: asset.id,
@@ -334,7 +348,7 @@ public enum LegacyPortfolioMigrator {
                 name: asset.name,
                 currency: asset.nativeCurrency,
                 price: asset.currentPrice,
-                transactions: transactions
+                units: units
             )
         }
         return FinancialSnapshot(
@@ -351,6 +365,10 @@ public enum LegacyPortfolioMigrator {
         formatter.dateFormat = "MMM d, yyyy"
         return formatter
     }()
+}
+
+private struct StoredSchemaVersion: Decodable {
+    let schemaVersion: Int
 }
 
 private struct LegacyPortfolioSnapshot: Decodable {

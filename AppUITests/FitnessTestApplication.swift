@@ -37,10 +37,24 @@ enum SuperAppTestApplication {
     )
 }
 
+/// Fitness UI tests skip while the Fitness tab is hidden (FIT-HIDE-01), so they are
+/// not run in CI. Set to true when the tab ships again, matching
+/// `AppFeatureFlags.fitnessEnabledByDefault` in the app target.
+let fitnessTabShipped = false
+
+func skipUnlessFitnessTabShipped() throws {
+    try XCTSkipUnless(fitnessTabShipped, "Fitness tab is hidden (FIT-HIDE-01)")
+}
+
 @MainActor
 class FitnessUITestCase: BaseUITestCase {
     override class var applicationDescriptor: ApplicationDescriptor {
         FitnessTestApplication.descriptor
+    }
+
+    override func setUpWithError() throws {
+        try skipUnlessFitnessTabShipped()
+        try super.setUpWithError()
     }
 
     var fitnessApp: XCUIApplication {

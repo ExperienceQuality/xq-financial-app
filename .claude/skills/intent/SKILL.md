@@ -7,7 +7,7 @@ description: Draft feature intent for xq-sdlc — ask which repos are touched, t
 
 Turn a feature idea into an **intent** artifact. Always discover repo scope from the person first; never guess participating repos.
 
-Canonical paths, approval rules, and cross-repo parent issues: [docs/artifacts.md](docs/artifacts.md) in the xq-sdlc framework repo, or the consumer copy under `.claude/xq-sdlc/templates/` plus repo `CLAUDE.md`.
+Canonical paths, approval rules, and cross-repo parent issues: [.claude/xq-sdlc/docs/artifacts.md](../../xq-sdlc/docs/artifacts.md).
 
 ## Agent rules (approval)
 
@@ -40,6 +40,8 @@ If the answer is ambiguous (e.g. “maybe two repos”), ask a short follow-up u
 
 1. **Feature slug** — Agree a **kebab-case** slug with the person (or derive from the idea and confirm). The slug must match the folder `intent/<feature-slug>/` and frontmatter `feature:` on all stage files.
 
+   Record the slug as the active feature: write it, alone, to `.xq-sdlc/active-feature` (gitignored). The stage gate checks that feature’s spec.
+
 2. **Clarifying questions** — If problem, outcome, or constraints are unclear, ask before writing.
 
 3. **Template** — Read `.claude/xq-sdlc/templates/intent.md` (installed from xq-sdlc `templates/intent.md`). Create or update `intent/<feature-slug>/intent.md`:
@@ -55,13 +57,13 @@ If the answer is ambiguous (e.g. “maybe two repos”), ask a short follow-up u
 
 ## Cross-repo workflow
 
-Do **not** create `intent.md` on disk for cross-repo features (intent lives on the parent issue body per [docs/artifacts.md](docs/artifacts.md)). Do **not** create or edit the shared spec comment (`<!-- xq-sdlc:spec -->`); the **spec** skill writes that after parent intent is approved.
+Do **not** create `intent.md` on disk for cross-repo features (intent lives on the parent issue body per [.claude/xq-sdlc/docs/artifacts.md](../../xq-sdlc/docs/artifacts.md)). Do **not** create or edit the shared spec comment (`<!-- xq-sdlc:spec -->`); the **spec** skill writes that after parent intent is approved.
 
 Use the **exact** repo list from Step 1 only — never infer, add, or reorder repos. If updating an existing parent issue, keep the same slug and repo list unless the person directs otherwise.
 
 ### 1 — Collect content
 
-- **Feature slug** — kebab-case; same slug in every participating repo’s `intent/<feature-slug>/` paths.
+- **Feature slug** — kebab-case; same slug in every participating repo’s `intent/<feature-slug>/` paths. Write it, alone, to `.xq-sdlc/active-feature` in the current repo.
 - **Repo list** — copy verbatim from the person’s answer (e.g. `ExperienceQuality/xq-sdlc`).
 - **Intent narrative** — enough to fill Problem, Who is affected, Desired outcome, Constraints, Open questions.
 - **Parent issue** — if continuing an existing feature, get the parent issue number or URL from the person or from `summary.md`; otherwise you will create a new issue after confirmation.
@@ -97,7 +99,7 @@ Read `parent_repo` from `.xq-sdlc/config.yml` (default `ExperienceQuality/.githu
 |--------|------|
 | **New parent issue** | Create issue in `parent_repo` with the drafted body only (intent + YAML). Record issue number `N` and URL. |
 | **Existing parent issue** | Update issue body by number only if the person confirmed edit; if body was `approved`, reset `status: draft` in the same edit when content changes. |
-| **Summary comment** | Post one new comment with the drafted summary (marker first line). If a summary comment already exists, **edit in place** by comment ID per [Finding comments](docs/artifacts.md#finding-and-editing-comments-skills); duplicate markers → **stop** and ask David to resolve. |
+| **Summary comment** | Post one new comment with the drafted summary (marker first line). If a summary comment already exists, **edit in place** by comment ID per [Finding comments](../../xq-sdlc/docs/artifacts.md#finding-and-editing-comments-skills); duplicate markers → **stop** and ask David to resolve. |
 
 **Failure handling**
 

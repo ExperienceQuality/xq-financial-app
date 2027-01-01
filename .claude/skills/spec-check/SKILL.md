@@ -7,7 +7,7 @@ description: Cross-repo gap check — compare approved shared spec on the parent
 
 Read the **approved shared spec** on the parent issue and each participating repo’s `intent/<feature-slug>/spec.md` sub-spec. Produce a structured report of gaps, overlaps, mismatches, and approval state. Does not fix files or block builds (stage gate remains per repo).
 
-Canonical markers and repo list rules: [docs/artifacts.md](docs/artifacts.md).
+Canonical markers and repo list rules: [.claude/xq-sdlc/docs/artifacts.md](../../xq-sdlc/docs/artifacts.md).
 
 ## Agent rules
 

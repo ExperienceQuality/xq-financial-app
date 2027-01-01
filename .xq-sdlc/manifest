@@ -5,9 +5,12 @@
 .claude/skills/spec/SKILL.md
 .claude/skills/spec-check/SKILL.md
 .claude/skills/verify/SKILL.md
+.claude/hooks/xq-sdlc/record_verify.py
 .claude/hooks/xq-sdlc/stop_verify_gate.py
 .claude/hooks/xq-sdlc/pre_tool_use_approval_lock_files.py
+.claude/hooks/xq-sdlc/gate_state.py
 .claude/hooks/xq-sdlc/pre_tool_use_approval_lock_shell.py
+.claude/hooks/xq-sdlc/session_start_baseline.py
 .claude/hooks/xq-sdlc/common.py
 .claude/hooks/xq-sdlc/.gitignore
 .claude/hooks/xq-sdlc/pre_tool_use_stage_gate.py
@@ -20,5 +23,6 @@
 .claude/xq-sdlc/templates/spec.md
 .claude/xq-sdlc/templates/sub-spec.md
 .claude/xq-sdlc/templates/CLAUDE.md
+.claude/xq-sdlc/docs/artifacts.md
 .xq-sdlc/VERSION
 .xq-sdlc/manifest

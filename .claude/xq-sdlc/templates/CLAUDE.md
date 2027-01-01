@@ -17,7 +17,7 @@ For any feature, read **`intent/<feature-slug>/summary.md` first** for current s
 | `intent/<feature-slug>/plan.md` | Implementation plan after spec approval |
 | `intent/<feature-slug>/summary.md` | Living summary (no approval field) |
 
-Stage order: **intent → spec → plan → build**. Canonical rules: `docs/artifacts.md` in the xq-sdlc plugin repo.
+Stage order: **intent → spec → plan → build**. Canonical rules: `.claude/xq-sdlc/docs/artifacts.md`.
 
 **Approval:** You may set artifact `status` to `draft` or `in-review` only — **never** set `status: approved`. A human sets approval and fills `approved_by` / `approved_at`.
 

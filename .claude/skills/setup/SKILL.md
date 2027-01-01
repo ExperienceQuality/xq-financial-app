@@ -9,17 +9,13 @@ Configure this repository for xq-sdlc **after** `install.sh` has vendored the fr
 
 ## Prerequisites
 
-Stop and tell the person to run `install.sh` from their xq-sdlc clone if **any** of these are missing:
+Stop and tell the person to install xq-sdlc if **any** of these are missing:
 
 - `.xq-sdlc/config.yml`
 - `intent/` directory
 - `.xq-sdlc/VERSION` (installed version marker)
 
-Example:
-
-```sh
-/path/to/xq-sdlc/install.sh /path/to/this-repo
-```
+Point them to the install command in the [xq-sdlc README](https://github.com/ExperienceQuality/xq-sdlc#install).
 
 ## Config format
 
@@ -68,4 +64,4 @@ On re-run: **do not** overwrite existing non-empty command values or change `par
 
 ## Reference
 
-Artifact layout and approval rules: `docs/artifacts.md` in the xq-sdlc repo, or the consumer’s copy under `.claude/xq-sdlc/templates/` as templates grow.
+Artifact layout and approval rules: [.claude/xq-sdlc/docs/artifacts.md](../../xq-sdlc/docs/artifacts.md).

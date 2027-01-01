@@ -7,7 +7,7 @@ description: Draft feature spec for xq-sdlc from approved intent — single-repo
 
 Turn **approved** intent into a **spec** (single-repo file or cross-repo shared spec comment). Downstream **plan** needs an approved spec.
 
-Canonical rules: [docs/artifacts.md](docs/artifacts.md) (parent comment markers, cascade, upstream checks).
+Canonical rules: [.claude/xq-sdlc/docs/artifacts.md](../../xq-sdlc/docs/artifacts.md) (parent comment markers, cascade, upstream checks).
 
 ## Agent rules (approval)
 
@@ -17,6 +17,7 @@ Set `status` to `draft` or `in-review` only — **never** `approved`. On cross-r
 
 - Install + **setup** skill completed (`.xq-sdlc/config.yml`, `intent/`).
 - Know the **feature slug** and whether the feature is single-repo or cross-repo (from intent or the person).
+- Write the feature slug, alone, to `.xq-sdlc/active-feature` (gitignored) so the stage gate checks the right spec.
 
 ## Choose path
 
@@ -55,7 +56,7 @@ Parent intent must be `approved` before drafting the shared spec. Sub-spec files
    - If `status` is not `approved`, **stop** and explain parent intent must be approved first.
    - Use **only** repos listed in parent intent; never add or infer repos.
 
-3. **GitHub comments** — List **all** comments on the parent issue (paginate until complete). For each marker, exactly one comment must exist ([docs/artifacts.md](docs/artifacts.md)):
+3. **GitHub comments** — List **all** comments on the parent issue (paginate until complete). For each marker, exactly one comment must exist ([.claude/xq-sdlc/docs/artifacts.md](../../xq-sdlc/docs/artifacts.md)):
    - `<!-- xq-sdlc:spec -->` — shared spec
    - `<!-- xq-sdlc:summary -->` — whole-feature summary  
    If duplicate markers, **stop** and ask David to resolve.
@@ -126,7 +127,7 @@ Before writing shared spec or single-repo spec, if intent (file or parent body) 
 
 ## Summary format
 
-Same four sections as [docs/artifacts.md](docs/artifacts.md): `# <feature-slug>: current state`, then `Decisions in force`, `Done`, `Open`, `Next`.
+Same four sections as [.claude/xq-sdlc/docs/artifacts.md](../../xq-sdlc/docs/artifacts.md): `# <feature-slug>: current state`, then `Decisions in force`, `Done`, `Open`, `Next`.
 
 ## Out of scope
 

@@ -18,16 +18,10 @@ paths with `IOS_BUILD_DESTINATION`, `IOS_TEST_DESTINATION`,
 
 ## UI tests
 
-```bash
-./scripts/run-ui-tests.sh
-```
-
-See [BUILD_AND_TEST.md](BUILD_AND_TEST.md) for device scripts and signing notes.
-
-For the dedicated physical-device UI run, use `IphoneTest` by default:
+UI tests run only on the physical device `IphoneTest`. They are not run in CI or the verify stage. The script fails if `IphoneTest` is not connected.
 
 ```bash
 ./scripts/run-device-ui-tests.sh
 ```
 
-Override device selection with `IOS_DEVICE_NAME` or `IOS_DEVICE_ID`.
+See [BUILD_AND_TEST.md](BUILD_AND_TEST.md) for signing notes and launch arguments.

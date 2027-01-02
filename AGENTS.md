@@ -13,8 +13,9 @@
 - Accessibility IDs in `FinanceAccessibility` / `SuperAppAccessibility` are **frozen** unless a task explicitly flags a change.
 - Prefer **pure refactors**: live UX unchanged unless the task names a UX change.
 - Static gates: `.swiftlint.yml` + `./scripts/check-architecture.sh` (CI unit job).
-- **D9:** Simulator is the UI-test evidence channel; see
-  `.cursor/rules/xcuitest-device.mdc`. Physical device remains for local checks.
+- **D9 (superseded):** UI tests run only on the physical device `IphoneTest`, on
+  demand via `./scripts/run-device-ui-tests.sh`. No Simulator, no other device, no
+  UI tests in CI or the verify stage. Spec: `intent/device-only-ui-tests/`.
 
 # XQ brand (app-specific)
 

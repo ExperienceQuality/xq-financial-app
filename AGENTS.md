@@ -10,8 +10,7 @@
   feature-flow `navigationDestination` / `.sheet(item:)`.
 - `NavigationLink(value:)` with coordinator-owned routes is allowed (**D6**);
   `NavigationLink(destination:)` is not.
-- Accessibility IDs in `FinanceAccessibility` / `FitnessAccessibility` /
-  `SuperAppAccessibility` are **frozen** unless a task explicitly flags a change.
+- Accessibility IDs in `FinanceAccessibility` / `SuperAppAccessibility` are **frozen** unless a task explicitly flags a change.
 - Prefer **pure refactors**: live UX unchanged unless the task names a UX change.
 - Static gates: `.swiftlint.yml` + `./scripts/check-architecture.sh` (CI unit job).
 - **D9:** Simulator is the UI-test evidence channel; see

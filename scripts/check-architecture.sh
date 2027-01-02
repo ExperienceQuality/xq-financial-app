@@ -7,8 +7,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${ROOT}"
 
 SCAN_ROOT="${ARCHITECTURE_SCAN_ROOT:-App}"
-PACKAGE_ROOTS=(FinanceCore/Sources FitnessCore/Sources)
-PACKAGE_MANIFESTS=(FinanceCore/Package.swift FitnessCore/Package.swift)
+PACKAGE_ROOTS=(FinanceCore/Sources)
+PACKAGE_MANIFESTS=(FinanceCore/Package.swift)
 FIXTURE_MODE=0
 FAILURES=0
 REPORT=()
@@ -72,7 +72,7 @@ is_tab_coordinator() {
   local base
   base="$(basename "${path}")"
   case "${base}" in
-    FitnessTabCoordinator.swift|FinanceTabCoordinator.swift) return 0 ;;
+    FinanceTabCoordinator.swift) return 0 ;;
   esac
   return 1
 }

@@ -11,8 +11,6 @@ settings:
 packages:
   FinanceCore:
     path: FinanceCore
-  FitnessCore:
-    path: FitnessCore
   XQXCUITestSupport:
     url: https://github.com/ExperienceQuality/xq-xcuitest-support.git
     version: 0.1.0
@@ -27,8 +25,6 @@ targets:
     dependencies:
       - package: FinanceCore
         product: FinanceCore
-      - package: FitnessCore
-        product: FitnessCore
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.xq.finance.ios-xq-finance-app
@@ -61,15 +57,9 @@ targets:
     type: bundle.ui-testing
     platform: iOS
     sources:
-      - path: AppUITests
-        excludes:
-          - Fixtures
+      - AppUITests
       - App/XQAccessibilityIdentifier.swift
-      - App/FitnessAccessibility.swift
       - App/SuperAppAccessibility.swift
-    resources:
-      - path: AppUITests/Fixtures
-        type: folder
     dependencies:
       - target: ios-xq-finance-app
       - package: XQXCUITestSupport

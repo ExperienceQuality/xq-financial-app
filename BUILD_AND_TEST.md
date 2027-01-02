@@ -48,13 +48,13 @@ the committed `Package.resolved`.
 
 That scheme includes `AppTests` only — not UI journeys.
 
-## UI (Simulator)
+## UI (device only)
 
 ```bash
-./scripts/run-ui-tests.sh
+./scripts/run-device-ui-tests.sh
 ```
 
-Optional: `IOS_SIMULATOR_NAME='iPhone 16 Pro'` and `IOS_SIMULATOR_OS='18.5'`.
+Runs only on the physical device `IphoneTest` and fails if it is not connected. Not part of CI or the verify stage. `./scripts/run-ui-tests.sh` delegates to the same script.
 
 The suite uses `--xq-ui-testing` and `--xq-ui-testing-reset`. Its Application Support directory and Keychain service are distinct from normal app storage; reset removes only that UI-test namespace. XCResults land under `build/ui-test-results/`.
 
@@ -66,4 +66,4 @@ The suite uses `--xq-ui-testing` and `--xq-ui-testing-reset`. Its Application Su
 ./scripts/archive-ipa.sh                  # IPA export → David 🥷 (iPhone Air)
 ```
 
-Requires a trusted `IphoneTest` device, `DEVELOPMENT_TEAM` (default `T99X93V7Y2`), and valid Apple Development signing. Override targets with `IOS_DEVICE_NAME` / `IOS_DEVICE_ID` (`IOS_ARCHIVE_DEVICE_NAME` for archive). Archive export needs a local `exportOptions.plist` (gitignored). Device and archive commands are local-only and are not part of the signing-free CI workflows.
+Requires a trusted `IphoneTest` device, `DEVELOPMENT_TEAM` (default `T99X93V7Y2`), and valid Apple Development signing. The reinstall and archive scripts accept `IOS_DEVICE_NAME` / `IOS_DEVICE_ID` (`IOS_ARCHIVE_DEVICE_NAME` for archive). UI tests take no overrides. Archive export needs a local `exportOptions.plist` (gitignored). Device and archive commands are local-only and are not part of the signing-free CI workflows.

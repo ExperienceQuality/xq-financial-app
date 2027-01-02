@@ -7,7 +7,6 @@ excluded:
   - build
   - .squad
   - FinanceCore/.build
-  - FitnessCore/.build
   # Fixtures are exercised by scripts/check-architecture.sh --fixtures, not lint.
   - scripts/architecture-fixtures
 
@@ -31,7 +30,7 @@ custom_rules:
 
   no_persistence_types_in_views:
     name: "No persistence types in Views"
-    regex: '(ProductionFinancePersistence|FileManager\.default|PortfolioStore\.|KeychainSnapshotStore|JSONFitnessPersistence)'
+    regex: '(ProductionFinancePersistence|FileManager\.default|PortfolioStore\.|KeychainSnapshotStore)'
     message: "Views must not reference persistence types. Use a ViewModel/store boundary."
     included: ".*View\\.swift$"
     severity: error

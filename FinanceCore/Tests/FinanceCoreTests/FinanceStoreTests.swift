@@ -3,12 +3,7 @@ import XCTest
 @testable import FinanceCore
 
 final class FinanceStoreTests: XCTestCase {
-    func testFinanceUITestResetIgnoresFitnessResetFlag() {
-        XCTAssertFalse(FinanceStorage.shouldReset(arguments: [
-            "app",
-            "--xq-ui-testing",
-            "--xq-fitness-ui-testing-reset"
-        ]))
+    func testFinanceUITestResetFlagTriggersReset() {
         XCTAssertTrue(FinanceStorage.shouldReset(arguments: [
             "app",
             "--xq-ui-testing",

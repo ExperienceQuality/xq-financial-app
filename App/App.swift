@@ -1,5 +1,4 @@
 import FinanceCore
-import FitnessCore
 import Foundation
 import Observation
 import SwiftUI
@@ -24,7 +23,6 @@ struct XQFinanceApp: App {
 
 enum SuperAppTab: Hashable {
     case finance
-    case fitness
 }
 
 enum FeatureBootstrapState<Value> {
@@ -37,41 +35,25 @@ enum FeatureBootstrapState<Value> {
 @Observable
 final class SuperAppModel {
     typealias FinanceLoader = () -> FeatureBootstrapState<FinanceStore>
-    typealias FitnessLoader = () -> FeatureBootstrapState<FitnessStore>
 
     private(set) var financeState: FeatureBootstrapState<FinanceStore> = .loading
-    private(set) var fitnessState: FeatureBootstrapState<FitnessStore> = .loading
 
     private let financeLoader: FinanceLoader
-    private let fitnessLoader: FitnessLoader
-    private let loadsFitness: Bool
 
     init(
         financeLoader: @escaping FinanceLoader = { FinanceBootstrap.make() },
-        fitnessLoader: @escaping FitnessLoader = { FitnessBootstrap.make() },
-        loadsFitness: Bool = true,
         loadImmediately: Bool = true
     ) {
         self.financeLoader = financeLoader
-        self.fitnessLoader = fitnessLoader
-        self.loadsFitness = loadsFitness
 
         if loadImmediately {
             retryFinance()
-            if loadsFitness {
-                retryFitness()
-            }
         }
     }
 
     func retryFinance() {
         financeState = .loading
         financeState = financeLoader()
-    }
-
-    func retryFitness() {
-        fitnessState = .loading
-        fitnessState = fitnessLoader()
     }
 }
 
@@ -90,19 +72,6 @@ struct SuperAppRootView: View {
                     .accessibilityIdentifier(SuperAppAccessibility.financeTab)
             }
             .tag(SuperAppTab.finance)
-
-            if appCoordinator.isFitnessTabVisible {
-                FitnessFeatureView(
-                    state: appCoordinator.model.fitnessState,
-                    retry: appCoordinator.model.retryFitness,
-                    coordinator: appCoordinator.fitnessCoordinator
-                )
-                .tabItem {
-                    Label("Fitness", systemImage: "figure.strengthtraining.traditional")
-                        .accessibilityIdentifier(SuperAppAccessibility.fitnessTab)
-                }
-                .tag(SuperAppTab.fitness)
-            }
         }
         .tint(XQPalette.accent)
         .background(TabBarAccessibilityBridge())
@@ -140,9 +109,6 @@ private final class TabBarAccessibilityView: UIView {
         }
 
         items[0].accessibilityIdentifier = SuperAppAccessibility.financeTab
-        if items.count > 1 {
-            items[1].accessibilityIdentifier = SuperAppAccessibility.fitnessTab
-        }
 
         // SwiftUI's `.accessibilityIdentifier` on a `.tabItem` is applied to
         // the tab item model, but UIKit exposes the actual tappable tab as a
@@ -150,13 +116,8 @@ private final class TabBarAccessibilityView: UIView {
         // controls as well so UI tests and assistive technologies see the
         // stable identity of the element users tap.
         for button in tabBar.descendants().compactMap({ $0 as? UIControl }) {
-            switch button.accessibilityLabel {
-            case "Finance":
+            if button.accessibilityLabel == "Finance" {
                 button.accessibilityIdentifier = SuperAppAccessibility.financeTab
-            case "Fitness":
-                button.accessibilityIdentifier = SuperAppAccessibility.fitnessTab
-            default:
-                break
             }
         }
     }
@@ -199,29 +160,6 @@ private struct FinanceFeatureView: View {
                 message: message,
                 failureIdentifier: SuperAppAccessibility.financeFailure,
                 retryIdentifier: SuperAppAccessibility.financeRetry,
-                retry: retry
-            )
-        }
-    }
-}
-
-private struct FitnessFeatureView: View {
-    let state: FeatureBootstrapState<FitnessStore>
-    let retry: () -> Void
-    let coordinator: FitnessTabCoordinator
-
-    var body: some View {
-        switch state {
-        case .loading:
-            ProgressView("Loading Fitness")
-        case .loaded(let store):
-            FitnessCoordinatorView(store: store, coordinator: coordinator)
-        case .failed(let message):
-            BootstrapFailureView(
-                title: "Fitness Data Unavailable",
-                message: message,
-                failureIdentifier: SuperAppAccessibility.fitnessFailure,
-                retryIdentifier: SuperAppAccessibility.fitnessRetry,
                 retry: retry
             )
         }
@@ -288,44 +226,6 @@ enum FinanceBootstrap {
                 fileManager: fileManager
             )
             return .loaded(try FinanceStore(persistence: persistence))
-        } catch {
-            return .failed(error.bootstrapMessage)
-        }
-    }
-}
-
-enum FitnessBootstrap {
-    /// UI-test-only seam (D8 / CHAR-03). Never passed in production launches.
-    static let bootstrapFailArgument = "--xq-fitness-bootstrap-fail"
-
-    static func make(
-        arguments: [String] = CommandLine.arguments,
-        fileManager: FileManager = .default
-    ) -> FeatureBootstrapState<FitnessStore> {
-        if arguments.contains(bootstrapFailArgument) {
-            return .failed("Fitness bootstrap forced failure for UI tests.")
-        }
-        do {
-            guard let applicationSupport = fileManager.urls(
-                for: .applicationSupportDirectory,
-                in: .userDomainMask
-            ).first else {
-                return .failed("Application Support is unavailable on this device.")
-            }
-            let directory = FitnessStorage.directory(
-                baseURL: applicationSupport,
-                arguments: arguments
-            )
-            try FitnessStorage.resetUITestDataIfRequested(
-                directory: directory,
-                arguments: arguments,
-                fileManager: fileManager
-            )
-            let persistence = JSONFitnessPersistence(
-                directory: directory,
-                fileSystem: LocalFitnessFileSystem(fileManager: fileManager)
-            )
-            return .loaded(try FitnessStore(persistence: persistence))
         } catch {
             return .failed(error.bootstrapMessage)
         }

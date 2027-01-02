@@ -21,7 +21,7 @@ Keep this section short. Update it when repo layout or commands change.
 - `App/` — SwiftUI iOS app (MVVM-C; coordinators in `App/Coordination/`, theme in `App/Theme/`)
 - `AppTests/` — app unit tests (scheme `ios-xq-finance-app`)
 - `AppUITests/` — simulator UI tests (scheme `ios-xq-finance-app-ui-tests`)
-- `FinanceCore/`, `FitnessCore/` — local Swift packages with their own test suites
+- `FinanceCore/` — local Swift package with its own test suite
 - `scripts/` — build, test, lint and architecture-check scripts
 - `xq-brand/` — brand kit (see the XQ brand section above)
 - `intent/` — xq-sdlc feature artifacts

@@ -27,14 +27,13 @@ result directories beneath `build/`, and sets `CODE_SIGNING_ALLOWED=NO` and
 
 That scheme includes `AppTests` only — not the local Swift package suites.
 
-## Package (FinanceCore / FitnessCore)
+## Package (FinanceCore)
 
 ```bash
 ./scripts/run-package-tests.sh
 ```
 
-Runs `swift test --package-path FinanceCore` then
-`swift test --package-path FitnessCore` (macOS 14+ host; no simulator).
+Runs `swift test --package-path FinanceCore` (macOS 14+ host; no simulator).
 CI's unit job runs this before app unit tests so package failures fail the job.
 
 ## Build
@@ -58,8 +57,6 @@ That scheme includes `AppTests` only — not UI journeys.
 Optional: `IOS_SIMULATOR_NAME='iPhone 16 Pro'` and `IOS_SIMULATOR_OS='18.5'`.
 
 The suite uses `--xq-ui-testing` and `--xq-ui-testing-reset`. Its Application Support directory and Keychain service are distinct from normal app storage; reset removes only that UI-test namespace. XCResults land under `build/ui-test-results/`.
-
-By default the shipped shell hides the Fitness tab. To exercise Fitness UI flows in this target, add `--xq-fitness-tab-enabled` together with `--xq-ui-testing` (see `SuperAppTestApplication.fitnessEnabledDescriptor` and `FitnessTestApplication.descriptor`).
 
 ## Physical device
 

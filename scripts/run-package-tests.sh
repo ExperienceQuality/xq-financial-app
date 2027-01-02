@@ -7,7 +7,4 @@ cd "${ROOT}"
 echo "==> FinanceCore package tests"
 swift test --package-path FinanceCore
 
-echo "==> FitnessCore package tests"
-swift test --package-path FitnessCore
-
 echo "Package tests passed."

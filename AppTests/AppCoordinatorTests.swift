@@ -5,12 +5,10 @@ import XCTest
 final class AppCoordinatorTests: XCTestCase {
     func testSelectedTabDefaultsToFinance() {
         let coordinator = AppDependencyContainer(
-            financeLoader: { .failed("unused") },
-            fitnessLoader: { .failed("unused") }
+            financeLoader: { .failed("unused") }
         ).makeAppCoordinator(
             model: SuperAppModel(
                 financeLoader: { .failed("unused") },
-                fitnessLoader: { .failed("unused") },
                 loadImmediately: false
             )
         )
@@ -18,75 +16,20 @@ final class AppCoordinatorTests: XCTestCase {
         XCTAssertEqual(coordinator.selectedTab, .finance)
     }
 
-    func testHandleFinanceSelectsTabAndForwardsWithoutResettingFitnessPath() {
+    func testHandleFinanceSelectsTabAndForwardsToFinanceCoordinator() {
         let finance = FinanceTabCoordinator()
-        let fitness = FitnessTabCoordinator()
-        let routineID = UUID()
-        fitness.path = [.routine(routineID)]
 
         let coordinator = AppCoordinator(
             model: SuperAppModel(
                 financeLoader: { .failed("unused") },
-                fitnessLoader: { .failed("unused") },
                 loadImmediately: false
             ),
-            financeCoordinator: finance,
-            fitnessCoordinator: fitness
+            financeCoordinator: finance
         )
 
         coordinator.handle(.finance(.portfolio))
 
         XCTAssertEqual(coordinator.selectedTab, .finance)
-        XCTAssertEqual(finance.path, [.portfolio])
-        XCTAssertEqual(fitness.path, [.routine(routineID)])
-    }
-
-    func testHandleFitnessSelectsTabAndForwardsWithoutResettingFinancePath() {
-        let finance = FinanceTabCoordinator()
-        let fitness = FitnessTabCoordinator()
-        finance.path = [.portfolio]
-        let routineID = UUID()
-
-        let coordinator = AppCoordinator(
-            model: SuperAppModel(
-                financeLoader: { .failed("unused") },
-                fitnessLoader: { .failed("unused") },
-                loadImmediately: false
-            ),
-            financeCoordinator: finance,
-            fitnessCoordinator: fitness,
-            featureFlags: AppFeatureFlags(isFitnessEnabled: true)
-        )
-
-        coordinator.handle(.fitness(.routine(routineID)))
-
-        XCTAssertEqual(coordinator.selectedTab, .fitness)
-        XCTAssertEqual(fitness.path, [.routine(routineID)])
-        XCTAssertEqual(finance.path, [.portfolio])
-    }
-
-    func testHandleFitnessWhileHiddenRedirectsToFinanceAndLeavesFitnessPathUntouched() {
-        let finance = FinanceTabCoordinator()
-        let fitness = FitnessTabCoordinator()
-        finance.path = [.portfolio]
-        let routineID = UUID()
-
-        let coordinator = AppCoordinator(
-            model: SuperAppModel(
-                financeLoader: { .failed("unused") },
-                fitnessLoader: { .failed("unused") },
-                loadImmediately: false
-            ),
-            financeCoordinator: finance,
-            fitnessCoordinator: fitness,
-            featureFlags: AppFeatureFlags(isFitnessEnabled: false)
-        )
-        coordinator.selectedTab = .fitness
-
-        coordinator.handle(.fitness(.routine(routineID)))
-
-        XCTAssertEqual(coordinator.selectedTab, .finance)
-        XCTAssertTrue(fitness.path.isEmpty)
         XCTAssertEqual(finance.path, [.portfolio])
     }
 

@@ -4,7 +4,6 @@ alwaysApply: false
 globs:
   - App/**/*.swift
   - FinanceCore/**/*.swift
-  - FitnessCore/**/*.swift
   - AppTests/**/*.swift
   - docs/mvvm-c.md
   - scripts/check-architecture.sh
@@ -20,13 +19,12 @@ Follow `docs/mvvm-c.md`. This rule is opt-in via globs so it does not fight
 
 - Put feature `navigationDestination` and `.sheet(item:)` only in `*CoordinatorView.swift`.
 - Use `NavigationLink(value:)` with coordinator-owned route enums (**D6**).
-- Keep path/sheet mutations in `FitnessTabCoordinator` / `FinanceTabCoordinator`.
+- Keep path/sheet mutations in `FinanceTabCoordinator`.
 - Keep packages SwiftUI-free; construct persistence in bootstrap/DI, not Views.
-- Treat accessibility IDs in `FinanceAccessibility` / `FitnessAccessibility` /
-  `SuperAppAccessibility` as **frozen** unless the task flags an ID change.
+- Treat accessibility IDs in `FinanceAccessibility` / `SuperAppAccessibility` as **frozen** unless the task flags an ID change.
 - Prefer pure refactors: live UX stays unchanged unless the task names a UX change.
 - Keep coordinators and ViewModels `@MainActor @Observable`. Leave package stores
-  (`FinanceStore`, `FitnessStore`) without `@MainActor` until a follow-up (ADR-11 / D5).
+  (`FinanceStore`) without `@MainActor` until a follow-up (ADR-11 / D5).
 
 ## Do not
 

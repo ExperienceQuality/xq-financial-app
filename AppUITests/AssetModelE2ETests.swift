@@ -31,20 +31,21 @@ final class AssetModelE2ETests: FinanceUITestCase {
         let detail = portfolio.openAsset(code: "PRICE")
         detail.openPriceEditor().save(price: "100000")
 
-        XCTAssertTrue(detail.price.requireExistence().label.contains("100000"))
-        XCTAssertEqual(AssetModelPortfolioScreen(application: financeApp).summaryTotalVND.requireExistence().label, "₫0")
+        XCTAssertTrue(detail.revealPrice().requireExistence().label.contains("100000"))
+        let summary = AssetModelPortfolioScreen(application: financeApp).revealSummary().summaryTotalVND
+        XCTAssertEqual(summary.requireExistence().label, "₫0")
     }
 
     func testExchangeRateChangeRecalculatesUSDContributionButNotVNDAsset() {
         var portfolio = AssetModelPortfolioScreen(application: financeApp)
         portfolio.openAddAsset().create(code: "USD", name: "Dollar Asset", currency: "USD", price: "100")
         portfolio.assetCard(code: "USD").requireExistence()
-        portfolio.openAsset(code: "USD").openUnits(operation: AssetModelAccessibility.addUnits)
+        portfolio.openAsset(code: "USD").openUpdateUnits()
             .saveExpectingDismissal(amount: "2")
         portfolio = AssetModelPortfolioScreen(application: financeApp)
         portfolio.openAddAsset().create(code: "VND", name: "Dong Asset", currency: "VND", price: "100000")
         portfolio.assetCard(code: "VND").requireExistence()
-        portfolio.openAsset(code: "VND").openUnits(operation: AssetModelAccessibility.addUnits)
+        portfolio.openAsset(code: "VND").openUpdateUnits()
             .saveExpectingDismissal(amount: "3")
 
         portfolio = AssetModelPortfolioScreen(application: financeApp)
@@ -65,49 +66,97 @@ final class AssetModelE2ETests: FinanceUITestCase {
         XCTAssertTrue(portfolio.assetCard(code: "USD").requireExistence().label.contains("$200"))
     }
 
-    func testAddAndSubtractUnitsCreateTransactionsAndRecalculateSummary() {
+    func testUpdateUnitsSetsAbsoluteCountAndRecalculatesSummary() {
         var portfolio = AssetModelPortfolioScreen(application: financeApp)
         portfolio.openAddAsset().create(code: "UNIT", name: "Unit Asset", currency: "VND", price: "100")
         var detail = portfolio.openAsset(code: "UNIT")
-        detail.openUnits(operation: AssetModelAccessibility.addUnits).save(amount: "5")
+        detail.openUpdateUnits().saveExpectingDismissal(amount: "5")
         XCTAssertTrue(AssetModelPortfolioScreen(application: financeApp)
             .assetCard(code: "UNIT").requireExistence().label.contains("5"))
-        detail.scrollToTransaction()
-        XCTAssertTrue(detail.transactionRows.element(boundBy: 0).requireExistence().label.contains("5"))
         XCTAssertEqual(AssetModelPortfolioScreen(application: financeApp).summaryTotalVND.requireExistence().label, "₫500")
 
         detail = AssetModelPortfolioScreen(application: financeApp).openAsset(code: "UNIT")
-        detail.openUnits(operation: AssetModelAccessibility.subtractUnits).save(amount: "2")
+        detail.openUpdateUnits().saveExpectingDismissal(amount: "3")
         XCTAssertTrue(AssetModelPortfolioScreen(application: financeApp)
             .assetCard(code: "UNIT").requireExistence().label.contains("3"))
         XCTAssertEqual(AssetModelPortfolioScreen(application: financeApp).summaryTotalVND.requireExistence().label, "₫300")
     }
 
-    func testSubtractingMoreThanAvailableIsRejectedWithoutMutation() {
+    func testUpdateUnitsToZeroKeepsAssetAndButtonStaysEnabled() {
         let portfolio = AssetModelPortfolioScreen(application: financeApp)
-        portfolio.openAddAsset().create(code: "LIMIT", name: "Limited Asset", currency: "VND", price: "100")
-        let detail = portfolio.openAsset(code: "LIMIT")
-        detail.openUnits(operation: AssetModelAccessibility.addUnits).save(amount: "1")
-        detail.openUnits(operation: AssetModelAccessibility.subtractUnits).save(amount: "2")
+        portfolio.openAddAsset().create(code: "ZERO", name: "Zero Asset", currency: "VND", price: "100")
+        let detail = portfolio.openAsset(code: "ZERO")
+        XCTAssertTrue(detail.updateUnitsButton.requireExistence().isEnabled)
 
-        financeApp.descendants(matching: .any)[AssetModelAccessibility.validationError].requireExistence()
-        financeApp.buttons["Cancel"].tapWhenHittable()
+        detail.openUpdateUnits().saveExpectingDismissal(amount: "4")
+        detail.openUpdateUnits().saveExpectingDismissal(amount: "0")
+
+        let refreshed = AssetModelPortfolioScreen(application: financeApp)
+        XCTAssertTrue(refreshed.assetCard(code: "ZERO").requireExistence().exists)
+        XCTAssertEqual(refreshed.summaryTotalVND.requireExistence().label, "₫0")
+        XCTAssertTrue(detail.updateUnitsButton.requireExistence().isEnabled)
+    }
+
+    func testInvalidUnitInputShowsValidationAndCancelKeepsOldCount() {
+        let portfolio = AssetModelPortfolioScreen(application: financeApp)
+        portfolio.openAddAsset().create(code: "INVALID", name: "Invalid Asset", currency: "VND", price: "100")
+        let detail = portfolio.openAsset(code: "INVALID")
+        detail.openUpdateUnits().saveExpectingDismissal(amount: "7")
+
+        for invalid in ["-3", "", "abc", "nan", "inf"] {
+            let editor = detail.openUpdateUnits()
+            editor.save(amount: invalid)
+            financeApp.descendants(matching: .any)[AssetModelAccessibility.validationError]
+                .requireExistence()
+            editor.cancel()
+            XCTAssertTrue(
+                AssetModelPortfolioScreen(application: financeApp)
+                    .assetCard(code: "INVALID")
+                    .requireExistence()
+                    .label
+                    .contains("7"),
+                "Count changed after invalid input '\(invalid)'"
+            )
+        }
+
+        let editor = detail.openUpdateUnits()
+        XCTAssertTrue(editor.currentUnitsLabel.requireExistence().label.hasPrefix("Current:"))
+        editor.amountField.replaceText(with: "9")
+        editor.cancel()
         XCTAssertTrue(AssetModelPortfolioScreen(application: financeApp)
-            .assetCard(code: "LIMIT").requireExistence().label.contains("1"))
-        detail.scrollToTransaction()
-        XCTAssertEqual(detail.transactionRows.count, 1)
+            .assetCard(code: "INVALID").requireExistence().label.contains("7"))
+        XCTAssertEqual(AssetModelPortfolioScreen(application: financeApp).summaryTotalVND.requireExistence().label, "₫700")
+    }
+
+    func testNoAddSubtractOrUnitHistoryElementsExist() {
+        let portfolio = AssetModelPortfolioScreen(application: financeApp)
+        portfolio.openAddAsset().create(code: "NOHIST", name: "No History", currency: "VND", price: "100")
+        let detail = portfolio.openAsset(code: "NOHIST")
+        detail.openUpdateUnits().saveExpectingDismissal(amount: "2")
+        let refreshed = AssetModelPortfolioScreen(application: financeApp).openAsset(code: "NOHIST")
+        refreshed.updateUnitsButton.requireExistence()
+
+        for identifier in ["xq.asset.add-units", "xq.asset.subtract-units", "xq.asset.unit-transaction"] {
+            XCTAssertFalse(
+                financeApp.descendants(matching: .any)[identifier].exists,
+                "Removed element '\(identifier)' should not exist"
+            )
+        }
+        XCTAssertFalse(financeApp.buttons["Add Units"].exists)
+        XCTAssertFalse(financeApp.buttons["Subtract Units"].exists)
+        XCTAssertFalse(financeApp.staticTexts["Unit History"].exists)
     }
 
     func testUnitAndPriceChangesPersistAfterRelaunch() {
         var portfolio = AssetModelPortfolioScreen(application: financeApp)
         portfolio.openAddAsset().create(code: "RELAUNCH", name: "Persistent Asset", currency: "USD", price: "12")
-        portfolio.openAsset(code: "RELAUNCH").openUnits(operation: AssetModelAccessibility.addUnits).save(amount: "4")
+        portfolio.openAsset(code: "RELAUNCH").openUpdateUnits().saveExpectingDismissal(amount: "4")
 
         _ = relaunchPreservingTestData()
         portfolio = AssetModelPortfolioScreen(application: financeApp)
         let detail = portfolio.openAsset(code: "RELAUNCH")
         XCTAssertTrue(portfolio.assetCard(code: "RELAUNCH").requireExistence().label.contains("4"))
-        XCTAssertTrue(detail.price.requireExistence().label.contains("12"))
+        XCTAssertTrue(detail.revealPrice().requireExistence().label.contains("12"))
     }
 
     func testDeleteCancelPreservesAssetAndConfirmRemovesOnlySelectedAsset() {
@@ -129,8 +178,7 @@ final class AssetModelE2ETests: FinanceUITestCase {
         let card = portfolio.assetCard(code: "TAP").requireExistence()
         XCTAssertTrue(card.isHittable)
         let detail = portfolio.openAsset(code: "TAP")
-        detail.addUnitsButton.requireExistence()
-        detail.subtractUnitsButton.requireExistence()
+        detail.updateUnitsButton.requireExistence()
         detail.editPriceButton.requireExistence()
     }
 
@@ -138,12 +186,12 @@ final class AssetModelE2ETests: FinanceUITestCase {
         let portfolio = AssetModelPortfolioScreen(application: financeApp)
         portfolio.openAddAsset().create(code: "TOGGLE", name: "Toggle Asset", currency: "VND")
         let detail = portfolio.openAsset(code: "TOGGLE")
-        detail.addUnitsButton.requireExistence()
+        detail.updateUnitsButton.requireExistence()
         detail.code.requireExistence()
 
         portfolio.assetCard(code: "TOGGLE").tapWhenHittable()
 
-        XCTAssertTrue(detail.addUnitsButton.waitForNonExistence(timeout: 4))
+        XCTAssertTrue(detail.updateUnitsButton.waitForNonExistence(timeout: 4))
         XCTAssertTrue(detail.code.waitForNonExistence(timeout: 4))
         portfolio.assetCard(code: "TOGGLE").requireExistence()
     }

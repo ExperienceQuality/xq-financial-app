@@ -12,11 +12,9 @@ enum PersistenceSmokeTestRunner {
     private static let restoreCommand = "restore"
     private static let backupAccount = "reinstallPersistenceSmokeBackup"
     private static let smokeAssetID = UUID(uuidString: "5AE61D43-67EE-4C1F-8ED4-B5D5A3799825")!
-    private static let smokeTransactionID = UUID(uuidString: "F3117862-9382-44A2-8407-1EAD34F70A5D")!
     private static let smokeCode = "XQSMOKE"
     private static let smokePrice = 1234.56
     private static let smokeUnits = 7.5
-    private static let smokeOccurredAt = Date(timeIntervalSince1970: 1_781_596_800) // 2026-06-16 UTC
 
     static func runIfRequested(arguments: [String] = CommandLine.arguments) {
         guard
@@ -66,10 +64,7 @@ enum PersistenceSmokeTestRunner {
                 return 66
             }
             guard asset.price == smokePrice else { return 67 }
-            guard let transaction = asset.transactions.first(where: { $0.id == smokeTransactionID }) else {
-                return 68
-            }
-            guard transaction.units == smokeUnits else { return 69 }
+            guard asset.units == smokeUnits else { return 69 }
             return restoreOriginalSnapshot()
         } catch {
             return 66
@@ -131,13 +126,7 @@ enum PersistenceSmokeTestRunner {
             name: "XQ Persistence Smoke",
             currency: .usd,
             price: smokePrice,
-            transactions: [
-                UnitTransaction(
-                    id: smokeTransactionID,
-                    occurredAt: smokeOccurredAt,
-                    units: smokeUnits
-                )
-            ]
+            units: smokeUnits
         )
     }
 }

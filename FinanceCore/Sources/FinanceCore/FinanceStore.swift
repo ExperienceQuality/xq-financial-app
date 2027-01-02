@@ -1,11 +1,6 @@
 import Foundation
 import Observation
 
-public enum UnitOperation: String, Equatable, Sendable {
-    case add
-    case subtract
-}
-
 public enum FinanceCommand: Equatable, Sendable {
     case createAsset(
         id: UUID,
@@ -22,8 +17,7 @@ public enum FinanceCommand: Equatable, Sendable {
         price: Double
     )
     case deleteAsset(assetID: UUID)
-    case addUnits(assetID: UUID, transactionID: UUID, occurredAt: Date, units: Double)
-    case subtractUnits(assetID: UUID, transactionID: UUID, occurredAt: Date, units: Double)
+    case setUnits(assetID: UUID, units: Double)
     case updateExchangeRate(Double)
 }
 
@@ -33,9 +27,7 @@ public enum FinanceStoreError: Error, Equatable, LocalizedError {
     case assetPriceInvalid
     case assetNotFound
     case duplicateAssetID
-    case duplicateTransactionID
     case unitsInvalid
-    case insufficientUnits
     case exchangeRateInvalid
 
     public var errorDescription: String? {
@@ -50,12 +42,8 @@ public enum FinanceStoreError: Error, Equatable, LocalizedError {
             "The asset could not be found."
         case .duplicateAssetID:
             "The asset already exists."
-        case .duplicateTransactionID:
-            "The unit transaction already exists."
         case .unitsInvalid:
-            "Units must be greater than zero."
-        case .insufficientUnits:
-            "Subtracting these units would make the balance negative."
+            "Units must be zero or greater."
         case .exchangeRateInvalid:
             "Exchange rate must be greater than zero."
         }
@@ -112,7 +100,7 @@ public final class FinanceStore {
                 currency: currency,
                 price: price
             )
-            updated.transactions = previous.transactions
+            updated.units = previous.units
             candidate.assets[index] = updated
 
         case let .deleteAsset(assetID):
@@ -121,25 +109,13 @@ public final class FinanceStore {
             }
             candidate.assets.remove(at: index)
 
-        case let .addUnits(assetID, transactionID, occurredAt, units):
-            try Self.recordUnits(
-                in: &candidate,
-                assetID: assetID,
-                transactionID: transactionID,
-                occurredAt: occurredAt,
-                magnitude: units,
-                operation: .add
-            )
-
-        case let .subtractUnits(assetID, transactionID, occurredAt, units):
-            try Self.recordUnits(
-                in: &candidate,
-                assetID: assetID,
-                transactionID: transactionID,
-                occurredAt: occurredAt,
-                magnitude: units,
-                operation: .subtract
-            )
+        case let .setUnits(assetID, units):
+            guard units.isFinite, units >= 0 else { throw FinanceStoreError.unitsInvalid }
+            guard let index = candidate.assets.firstIndex(where: { $0.id == assetID }) else {
+                throw FinanceStoreError.assetNotFound
+            }
+            // `units == 0` is also true for -0, so this stores -0 as 0.
+            candidate.assets[index].units = units == 0 ? 0 : units
 
         case .updateExchangeRate(let rate):
             guard rate.isFinite, rate > 0 else {
@@ -173,30 +149,6 @@ public final class FinanceStore {
         )
     }
 
-    private static func recordUnits(
-        in snapshot: inout FinancialSnapshot,
-        assetID: UUID,
-        transactionID: UUID,
-        occurredAt: Date,
-        magnitude: Double,
-        operation: UnitOperation
-    ) throws {
-        guard magnitude.isFinite, magnitude > 0 else { throw FinanceStoreError.unitsInvalid }
-        guard let index = snapshot.assets.firstIndex(where: { $0.id == assetID }) else {
-            throw FinanceStoreError.assetNotFound
-        }
-        guard !snapshot.assets[index].transactions.contains(where: { $0.id == transactionID }) else {
-            throw FinanceStoreError.duplicateTransactionID
-        }
-        if operation == .subtract, snapshot.assets[index].totalUnits - magnitude < 0 {
-            throw FinanceStoreError.insufficientUnits
-        }
-        let signedUnits = operation == .add ? magnitude : -magnitude
-        snapshot.assets[index].transactions.insert(
-            UnitTransaction(id: transactionID, occurredAt: occurredAt, units: signedUnits),
-            at: 0
-        )
-    }
 }
 
 public final class InMemoryFinancePersistence: FinancePersisting {

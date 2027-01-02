@@ -30,12 +30,11 @@ struct FinanceCoordinatorView: View {
                             coordinator: coordinator
                         )
                     )
-                case let .units(assetID, operation):
+                case .units(let assetID):
                     UnitEditorView(
                         viewModel: UnitEditorViewModel(
                             store: store,
                             assetID: assetID,
-                            operation: operation,
                             coordinator: coordinator
                         )
                     )
@@ -53,7 +52,7 @@ struct FinanceCoordinatorView: View {
                 case .delete(let asset):
                     return Alert(
                         title: Text("Delete asset?"),
-                        message: Text("This removes \(asset.code) and its unit history."),
+                        message: Text("This removes \(asset.code) and its units."),
                         primaryButton: .destructive(Text("Delete Asset")) {
                             portfolioViewModel.performConfirmedDelete(assetID: asset.id)
                         },

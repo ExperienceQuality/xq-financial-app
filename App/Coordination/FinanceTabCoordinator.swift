@@ -22,8 +22,8 @@ final class FinanceTabCoordinator: FinanceCoordinating {
         sheet = .editPrice(assetID)
     }
 
-    func showUnits(assetID: UUID, operation: UnitOperation) {
-        sheet = .units(assetID, operation)
+    func showUnits(assetID: UUID) {
+        sheet = .units(assetID)
     }
 
     func showExchangeRate() {

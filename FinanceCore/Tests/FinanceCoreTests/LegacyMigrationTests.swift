@@ -30,16 +30,51 @@ final class LegacyMigrationTests: XCTestCase {
 
         let migrated = try LegacyPortfolioMigrator.migrate(data)
 
-        XCTAssertEqual(migrated.schemaVersion, 3)
+        XCTAssertEqual(migrated.schemaVersion, FinancialSnapshot.currentSchemaVersion)
         XCTAssertEqual(migrated.exchangeRateUSDToVND, 26_000)
         XCTAssertEqual(migrated.assets.first?.id.uuidString, assetID)
         XCTAssertEqual(migrated.assets.first?.code, "GOLD")
         XCTAssertEqual(migrated.assets.first?.currency, .vnd)
-        XCTAssertEqual(migrated.assets.first?.transactions.first?.id.uuidString, transactionID)
-        XCTAssertEqual(migrated.assets.first?.transactions.first?.units, 2.5)
+        XCTAssertEqual(migrated.assets.first?.units, 2.5)
 
-        let encoded = try JSONEncoder().encode(migrated)
-        XCTAssertNil(String(decoding: encoded, as: UTF8.self).range(of: "unitPrice"))
+        let encoded = String(decoding: try JSONEncoder().encode(migrated), as: UTF8.self)
+        XCTAssertNil(encoded.range(of: "unitPrice"))
+        XCTAssertNil(encoded.range(of: "transactions"))
+    }
+
+    func testV2MigrationSumsAllLegacyTransactionsIntoUnits() throws {
+        let data = Data(
+            """
+            {
+              "version": 2,
+              "assets": [{
+                "id": "AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA",
+                "symbol": "BTC",
+                "name": "Bitcoin",
+                "nativeCurrency": "USD",
+                "currentPrice": 100,
+                "transactions": [
+                  {"id": "BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB", "date": "Sep 26, 2026", "units": 2.5, "unitPrice": 10},
+                  {"id": "CCCCCCCC-CCCC-CCCC-CCCC-CCCCCCCCCCCC", "date": "Sep 27, 2026", "units": 1.5, "unitPrice": 11}
+                ]
+              }, {
+                "id": "DDDDDDDD-DDDD-DDDD-DDDD-DDDDDDDDDDDD",
+                "symbol": "ETH",
+                "name": "Ether",
+                "nativeCurrency": "USD",
+                "currentPrice": 50,
+                "transactions": []
+              }]
+            }
+            """.utf8
+        )
+
+        let migrated = try LegacyPortfolioMigrator.migrate(data)
+
+        XCTAssertEqual(migrated.assets.count, 2)
+        XCTAssertEqual(migrated.assets[0].units, 4)
+        XCTAssertEqual(migrated.assets[1].units, 0)
+        XCTAssertEqual(migrated.assets[1].code, "ETH")
     }
 
     func testV1DefaultsCurrencyAndExchangeRate() throws {
@@ -61,6 +96,7 @@ final class LegacyMigrationTests: XCTestCase {
 
         XCTAssertEqual(migrated.exchangeRateUSDToVND, 25_500)
         XCTAssertEqual(migrated.assets.first?.currency, .usd)
+        XCTAssertEqual(migrated.assets.first?.units, 0)
     }
 
     func testInvalidLegacyDateFailsClosed() {

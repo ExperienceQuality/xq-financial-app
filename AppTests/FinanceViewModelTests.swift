@@ -17,15 +17,10 @@ final class FinanceViewModelTests: XCTestCase {
             currency: .usd,
             price: 100
         ))
-        try store.send(.addUnits(
-            assetID: assetID,
-            transactionID: UUID(),
-            occurredAt: .now,
-            units: 2
-        ))
+        try store.send(.setUnits(assetID: assetID, units: 2))
 
         XCTAssertEqual(viewModel.store.snapshot.assets.count, store.snapshot.assets.count)
-        XCTAssertEqual(viewModel.store.asset(id: assetID)?.totalUnits, 2)
+        XCTAssertEqual(viewModel.store.asset(id: assetID)?.units, 2)
         XCTAssertEqual(
             viewModel.store.snapshot.totalValueInVND,
             store.snapshot.totalValueInVND
@@ -120,7 +115,7 @@ final class FinanceViewModelTests: XCTestCase {
         XCTAssertEqual(coordinator.dismissSheetCalls, 2)
     }
 
-    func testPriceEditorKeepsTransactionsAndRejectsInvalid() throws {
+    func testPriceEditorKeepsUnitsAndRejectsInvalid() throws {
         let persistence = InMemoryFinancePersistence()
         let store = try FinanceStore(persistence: persistence)
         let coordinator = RecordingFinanceCoordinator()
@@ -132,12 +127,7 @@ final class FinanceViewModelTests: XCTestCase {
             currency: .usd,
             price: 10
         ))
-        try store.send(.addUnits(
-            assetID: assetID,
-            transactionID: UUID(),
-            occurredAt: .now,
-            units: 2
-        ))
+        try store.send(.setUnits(assetID: assetID, units: 2))
         let viewModel = PriceEditorViewModel(
             store: store,
             assetID: assetID,
@@ -146,7 +136,7 @@ final class FinanceViewModelTests: XCTestCase {
         viewModel.price = "12,5"
         viewModel.save()
         XCTAssertEqual(store.asset(id: assetID)?.price, 12.5)
-        XCTAssertEqual(store.asset(id: assetID)?.transactions.count, 1)
+        XCTAssertEqual(store.asset(id: assetID)?.units, 2)
         XCTAssertEqual(coordinator.dismissSheetCalls, 1)
 
         viewModel.price = "-3"
@@ -171,7 +161,7 @@ final class FinanceViewModelTests: XCTestCase {
         XCTAssertEqual(coordinator.dismissSheetCalls, 1)
     }
 
-    func testUnitEditorAddSubtractExactDrainAndRejectsInvalid() throws {
+    func testUnitEditorPrefillsCurrentUnitsAndSetsAbsoluteCount() throws {
         let persistence = InMemoryFinancePersistence()
         let store = try FinanceStore(persistence: persistence)
         let coordinator = RecordingFinanceCoordinator()
@@ -183,97 +173,150 @@ final class FinanceViewModelTests: XCTestCase {
             currency: .vnd,
             price: 100
         ))
+        try store.send(.setUnits(assetID: assetID, units: 10))
 
-        let addVM = UnitEditorViewModel(
-            store: store,
-            assetID: assetID,
-            operation: .add,
-            coordinator: coordinator
-        )
-        addVM.amount = "5"
-        addVM.save()
-        XCTAssertEqual(store.asset(id: assetID)?.totalUnits, 5)
-        XCTAssertEqual(store.asset(id: assetID)?.transactions.count, 1)
-        XCTAssertEqual(coordinator.dismissSheetCalls, 1)
-
-        let subtractVM = UnitEditorViewModel(
-            store: store,
-            assetID: assetID,
-            operation: .subtract,
-            coordinator: coordinator
-        )
-        subtractVM.amount = "2"
-        subtractVM.save()
-        XCTAssertEqual(store.asset(id: assetID)?.totalUnits, 3)
-        XCTAssertEqual(coordinator.dismissSheetCalls, 2)
-
-        subtractVM.amount = "0"
-        subtractVM.save()
-        XCTAssertEqual(subtractVM.errorMessage, FinanceStoreError.unitsInvalid.errorDescription)
-        XCTAssertEqual(store.asset(id: assetID)?.totalUnits, 3)
-        XCTAssertEqual(coordinator.dismissSheetCalls, 2)
-
-        subtractVM.amount = "nan"
-        subtractVM.save()
-        XCTAssertEqual(subtractVM.errorMessage, FinanceStoreError.unitsInvalid.errorDescription)
-
-        subtractVM.amount = "inf"
-        subtractVM.save()
-        XCTAssertEqual(subtractVM.errorMessage, FinanceStoreError.unitsInvalid.errorDescription)
-        XCTAssertEqual(store.asset(id: assetID)?.totalUnits, 3)
-
-        // Drain exactly remaining units (3 → 0).
-        subtractVM.amount = "3"
-        subtractVM.save()
-        XCTAssertEqual(store.asset(id: assetID)?.totalUnits, 0)
-        XCTAssertEqual(coordinator.dismissSheetCalls, 3)
-
-        let overdraftVM = UnitEditorViewModel(
-            store: store,
-            assetID: assetID,
-            operation: .subtract,
-            coordinator: coordinator
-        )
-        let savesBeforeOverdraft = persistence.savedSnapshots.count
-        overdraftVM.amount = "0.1"
-        overdraftVM.save()
-        XCTAssertNotNil(overdraftVM.errorMessage)
-        XCTAssertEqual(store.asset(id: assetID)?.totalUnits, 0)
-        XCTAssertEqual(persistence.savedSnapshots.count, savesBeforeOverdraft)
-        XCTAssertEqual(coordinator.dismissSheetCalls, 3)
-    }
-
-    func testUnitEditorRejectsOverdraftWithoutPersist() throws {
-        let persistence = InMemoryFinancePersistence()
-        let store = try FinanceStore(persistence: persistence)
-        let coordinator = RecordingFinanceCoordinator()
-        let assetID = UUID()
-        try store.send(.createAsset(
-            id: assetID,
-            code: "U",
-            name: "Units",
-            currency: .vnd,
-            price: 100
-        ))
-        try store.send(.addUnits(
-            assetID: assetID,
-            transactionID: UUID(),
-            occurredAt: .now,
-            units: 1
-        ))
-        let saves = persistence.savedSnapshots.count
         let viewModel = UnitEditorViewModel(
             store: store,
             assetID: assetID,
-            operation: .subtract,
             coordinator: coordinator
         )
-        viewModel.amount = "2"
+        XCTAssertEqual(viewModel.amount, "10")
+        XCTAssertEqual(viewModel.currentUnits, 10)
+        XCTAssertNil(viewModel.errorMessage)
+
+        viewModel.amount = "25"
         viewModel.save()
-        XCTAssertNotNil(viewModel.errorMessage)
-        XCTAssertEqual(store.asset(id: assetID)?.totalUnits, 1)
+        XCTAssertNil(viewModel.errorMessage)
+        XCTAssertEqual(store.asset(id: assetID)?.units, 25)
+        XCTAssertEqual(coordinator.dismissSheetCalls, 1)
+
+        let lowerVM = UnitEditorViewModel(
+            store: store,
+            assetID: assetID,
+            coordinator: coordinator
+        )
+        XCTAssertEqual(lowerVM.amount, "25")
+        lowerVM.amount = "3"
+        lowerVM.save()
+        XCTAssertEqual(store.asset(id: assetID)?.units, 3)
+        XCTAssertEqual(coordinator.dismissSheetCalls, 2)
+    }
+
+    func testUnitEditorAcceptsZeroAndKeepsAssetInList() throws {
+        let persistence = InMemoryFinancePersistence()
+        let store = try FinanceStore(persistence: persistence)
+        let coordinator = RecordingFinanceCoordinator()
+        let assetID = UUID()
+        try store.send(.createAsset(
+            id: assetID,
+            code: "Z",
+            name: "Zero Units",
+            currency: .usd,
+            price: 1
+        ))
+        try store.send(.setUnits(assetID: assetID, units: 5))
+
+        let viewModel = UnitEditorViewModel(
+            store: store,
+            assetID: assetID,
+            coordinator: coordinator
+        )
+        viewModel.amount = "0"
+        viewModel.save()
+        XCTAssertNil(viewModel.errorMessage)
+        XCTAssertEqual(store.asset(id: assetID)?.units, 0)
+        XCTAssertEqual(store.snapshot.assets.count, 1)
+        XCTAssertEqual(coordinator.dismissSheetCalls, 1)
+    }
+
+    func testUnitEditorAcceptsCommaDecimalAndSmallDecimals() throws {
+        let persistence = InMemoryFinancePersistence()
+        let store = try FinanceStore(persistence: persistence)
+        let coordinator = RecordingFinanceCoordinator()
+        let assetID = UUID()
+        try store.send(.createAsset(
+            id: assetID,
+            code: "D",
+            name: "Decimal",
+            currency: .usd,
+            price: 1
+        ))
+
+        let viewModel = UnitEditorViewModel(
+            store: store,
+            assetID: assetID,
+            coordinator: coordinator
+        )
+        viewModel.amount = "2,5"
+        viewModel.save()
+        XCTAssertNil(viewModel.errorMessage)
+        XCTAssertEqual(store.asset(id: assetID)?.units, 2.5)
+
+        viewModel.amount = "0.00012"
+        viewModel.save()
+        XCTAssertNil(viewModel.errorMessage)
+        XCTAssertEqual(store.asset(id: assetID)?.units, 0.00012)
+        XCTAssertEqual(coordinator.dismissSheetCalls, 2)
+    }
+
+    func testUnitEditorRejectsInvalidInputAndLeavesCountUnchanged() throws {
+        let persistence = InMemoryFinancePersistence()
+        let store = try FinanceStore(persistence: persistence)
+        let coordinator = RecordingFinanceCoordinator()
+        let assetID = UUID()
+        try store.send(.createAsset(
+            id: assetID,
+            code: "U",
+            name: "Units",
+            currency: .vnd,
+            price: 100
+        ))
+        try store.send(.setUnits(assetID: assetID, units: 10))
+        let saves = persistence.savedSnapshots.count
+
+        for input in ["-3", "", "abc", "nan", "inf"] {
+            let viewModel = UnitEditorViewModel(
+                store: store,
+                assetID: assetID,
+                coordinator: coordinator
+            )
+            viewModel.amount = input
+            viewModel.save()
+            XCTAssertEqual(
+                viewModel.errorMessage,
+                FinanceStoreError.unitsInvalid.errorDescription,
+                "input: \(input)"
+            )
+            XCTAssertEqual(store.asset(id: assetID)?.units, 10, "input: \(input)")
+        }
         XCTAssertEqual(persistence.savedSnapshots.count, saves)
         XCTAssertEqual(coordinator.dismissSheetCalls, 0)
+    }
+
+    func testUnitEditorUntouchedPrefillKeepsFullPrecision() throws {
+        let persistence = InMemoryFinancePersistence()
+        let store = try FinanceStore(persistence: persistence)
+        let coordinator = RecordingFinanceCoordinator()
+        let assetID = UUID()
+        try store.send(.createAsset(
+            id: assetID,
+            code: "P",
+            name: "Precise",
+            currency: .usd,
+            price: 1
+        ))
+        try store.send(.setUnits(assetID: assetID, units: 0.00012345678))
+
+        let viewModel = UnitEditorViewModel(
+            store: store,
+            assetID: assetID,
+            coordinator: coordinator
+        )
+        XCTAssertEqual(viewModel.amount.decimalInput, 0.000123)
+        viewModel.save()
+        XCTAssertNil(viewModel.errorMessage)
+        XCTAssertEqual(store.asset(id: assetID)?.units, 0.00012345678)
+        XCTAssertEqual(coordinator.dismissSheetCalls, 1)
     }
 
     func testExchangeRateEditorRejectsInvalid() throws {
@@ -313,12 +356,7 @@ final class FinanceViewModelTests: XCTestCase {
             currency: .usd,
             price: 12.5
         ))
-        try store.send(.addUnits(
-            assetID: fracID,
-            transactionID: UUID(),
-            occurredAt: .now,
-            units: 2.5
-        ))
+        try store.send(.setUnits(assetID: fracID, units: 2.5))
 
         XCTAssertEqual(store.snapshot.exchangeRateUSDToVND, 25_500)
         // 12.5 * 2.5 * 25_500 = 796_875
@@ -349,12 +387,7 @@ final class FinanceViewModelTests: XCTestCase {
             currency: .usd,
             price: 100
         ))
-        try store.send(.addUnits(
-            assetID: usdID,
-            transactionID: UUID(),
-            occurredAt: .now,
-            units: 2
-        ))
+        try store.send(.setUnits(assetID: usdID, units: 2))
         try store.send(.createAsset(
             id: vndID,
             code: "VND",
@@ -362,12 +395,7 @@ final class FinanceViewModelTests: XCTestCase {
             currency: .vnd,
             price: 100_000
         ))
-        try store.send(.addUnits(
-            assetID: vndID,
-            transactionID: UUID(),
-            occurredAt: .now,
-            units: 3
-        ))
+        try store.send(.setUnits(assetID: vndID, units: 3))
 
         let viewModel = ExchangeRateEditorViewModel(store: store, coordinator: coordinator)
         viewModel.rate = "25000"
@@ -408,7 +436,7 @@ private final class RecordingFinanceCoordinator: FinanceCoordinating {
 
     func showAddAsset() {}
     func showEditPrice(assetID: UUID) {}
-    func showUnits(assetID: UUID, operation: UnitOperation) {}
+    func showUnits(assetID: UUID) {}
     func showExchangeRate() {}
     func dismissSheet() { dismissSheetCalls += 1 }
     func confirmDelete(asset: FinancialAsset) { confirmDeleteCalls.append(asset) }

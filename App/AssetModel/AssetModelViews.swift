@@ -22,7 +22,7 @@ struct AssetModelRootView: View {
                             Text("No Assets Yet")
                                 .font(.headline)
                                 .accessibilityIdentifier(FinanceAccessibility.emptyState)
-                            Text("Add an asset, set its price, then record units.")
+                            Text("Add an asset, set its price, then set its units.")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
@@ -57,8 +57,7 @@ struct AssetModelRootView: View {
                                 AssetModelQuickActions(
                                     asset: asset,
                                     onEditPrice: { viewModel.showEditPrice(assetID: asset.id) },
-                                    onAddUnits: { viewModel.showAddUnits(assetID: asset.id) },
-                                    onSubtractUnits: { viewModel.showSubtractUnits(assetID: asset.id) },
+                                    onUpdateUnits: { viewModel.showUpdateUnits(assetID: asset.id) },
                                     onDelete: { viewModel.requestDelete(asset) }
                                 )
                             }
@@ -70,8 +69,7 @@ struct AssetModelRootView: View {
                     AssetModelDetailSection(
                         asset: asset,
                         onEditPrice: { viewModel.showEditPrice(assetID: asset.id) },
-                        onAddUnits: { viewModel.showAddUnits(assetID: asset.id) },
-                        onSubtractUnits: { viewModel.showSubtractUnits(assetID: asset.id) },
+                        onUpdateUnits: { viewModel.showUpdateUnits(assetID: asset.id) },
                         onDelete: { viewModel.requestDelete(asset) }
                     )
                 }
@@ -95,8 +93,7 @@ struct AssetModelRootView: View {
 private struct AssetModelQuickActions: View {
     let asset: FinancialAsset
     let onEditPrice: () -> Void
-    let onAddUnits: () -> Void
-    let onSubtractUnits: () -> Void
+    let onUpdateUnits: () -> Void
     let onDelete: () -> Void
 
     var body: some View {
@@ -106,36 +103,15 @@ private struct AssetModelQuickActions: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier(FinanceAccessibility.editPrice)
 
-            Button("Add Units", action: onAddUnits)
+            Button("Update Units", action: onUpdateUnits)
                 .buttonStyle(.borderedProminent)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityIdentifier(FinanceAccessibility.addUnits)
-
-            Button("Subtract Units", action: onSubtractUnits)
-                .buttonStyle(.bordered)
-                .disabled(asset.totalUnits <= 0)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityIdentifier(FinanceAccessibility.subtractUnits)
+                .accessibilityIdentifier(FinanceAccessibility.updateUnits)
 
             Button("Delete Asset", role: .destructive, action: onDelete)
                 .buttonStyle(.bordered)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier(FinanceAccessibility.deleteAsset)
-
-            if let transaction = asset.transactions.last {
-                HStack {
-                    Text(transaction.units.signedUnitsDisplay).font(.headline)
-                    Spacer()
-                    Text(transaction.occurredAt, format: .dateTime.month(.abbreviated).day().year())
-                        .foregroundStyle(.secondary)
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(
-                    "\(transaction.units >= 0 ? "Added" : "Subtracted") " +
-                    "\(abs(transaction.units).unitsDisplay) units"
-                )
-                .accessibilityIdentifier(FinanceAccessibility.transactionRow)
-            }
         }
         .padding(.leading, 44)
         .padding(.bottom, 4)
@@ -192,7 +168,7 @@ private struct AssetModelRow: View {
             VStack(alignment: .trailing, spacing: 3) {
                 Text(asset.nativeValue.nativeDisplay(currency: asset.currency))
                     .font(.headline)
-                Text("\(asset.totalUnits.unitsDisplay) units")
+                Text("\(asset.units.unitsDisplay) units")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -205,8 +181,7 @@ private struct AssetModelRow: View {
 private struct AssetModelDetailSection: View {
     let asset: FinancialAsset
     let onEditPrice: () -> Void
-    let onAddUnits: () -> Void
-    let onSubtractUnits: () -> Void
+    let onUpdateUnits: () -> Void
     let onDelete: () -> Void
 
     var body: some View {
@@ -227,7 +202,7 @@ private struct AssetModelDetailSection: View {
                     .accessibilityIdentifier(FinanceAccessibility.assetPrice)
             }
             LabeledContent("Units") {
-                Text(asset.totalUnits.unitsDisplay)
+                Text(asset.units.unitsDisplay)
                     .accessibilityIdentifier(FinanceAccessibility.assetUnits)
             }
             LabeledContent("Native total") {
@@ -236,39 +211,12 @@ private struct AssetModelDetailSection: View {
             }
             Button("Edit Price", action: onEditPrice)
                 .accessibilityIdentifier(FinanceAccessibility.editPrice)
-            HStack {
-                Button("Add Units", action: onAddUnits)
-                    .buttonStyle(.borderedProminent)
-                    .accessibilityIdentifier(FinanceAccessibility.addUnits)
-                Button("Subtract Units", action: onSubtractUnits)
-                    .buttonStyle(.bordered)
-                    .disabled(asset.totalUnits <= 0)
-                    .accessibilityIdentifier(FinanceAccessibility.subtractUnits)
-            }
-            .controlSize(.large)
+            Button("Update Units", action: onUpdateUnits)
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .accessibilityIdentifier(FinanceAccessibility.updateUnits)
             Button("Delete Asset", role: .destructive, action: onDelete)
                 .accessibilityIdentifier(FinanceAccessibility.deleteAsset)
-        }
-
-        Section("Unit History") {
-            if asset.transactions.isEmpty {
-                Text("No unit transactions").foregroundStyle(.secondary)
-            } else {
-                ForEach(asset.transactions) { transaction in
-                    HStack {
-                        Text(transaction.units.signedUnitsDisplay).font(.headline)
-                        Spacer()
-                        Text(transaction.occurredAt, format: .dateTime.month(.abbreviated).day().year())
-                            .foregroundStyle(.secondary)
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel(
-                        "\(transaction.units >= 0 ? "Added" : "Subtracted") " +
-                        "\(abs(transaction.units).unitsDisplay) units"
-                    )
-                    .accessibilityIdentifier(FinanceAccessibility.transactionRow)
-                }
-            }
         }
     }
 }
@@ -367,18 +315,18 @@ struct UnitEditorView: View {
 
         NavigationStack {
             Form {
-                Section(viewModel.operation == .add ? "Add Units" : "Subtract Units") {
+                Section("Update Units") {
                     TextField("Units", text: $viewModel.amount)
                         .keyboardType(.decimalPad)
                         .accessibilityIdentifier(FinanceAccessibility.unitAmountField)
-                    if viewModel.operation == .subtract, let available = viewModel.availableUnits {
-                        Text("Available: \(available.unitsDisplay) units")
+                    if let currentUnits = viewModel.currentUnits {
+                        Text("Current: \(currentUnits.unitsDisplay) units")
                             .foregroundStyle(.secondary)
                     }
                 }
                 ValidationMessage(message: viewModel.errorMessage)
             }
-            .navigationTitle(viewModel.operation == .add ? "Add Units" : "Subtract Units")
+            .navigationTitle("Update Units")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
